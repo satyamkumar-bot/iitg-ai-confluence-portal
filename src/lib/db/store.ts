@@ -112,10 +112,18 @@ class DataStore {
     const index = this.users.findIndex((u) => u.email.toLowerCase() === normalizedEmail);
 
     // Determine role: Check if email is in organizer allowlist
-    const adminAllowlist = (process.env.ORGANIZER_ADMIN_EMAILS || "")
-      .split(",")
-      .map((e) => e.trim().toLowerCase())
-      .filter(Boolean);
+    const defaultOrganizers = [
+      "k.satyam@op.iitg.ac.in",
+      "s.vanshi@op.iitg.ac.in",
+      "amarjeet.kumar@op.iitg.ac.in",
+    ];
+    const adminAllowlist = [
+      ...defaultOrganizers,
+      ...(process.env.ORGANIZER_ADMIN_EMAILS || "")
+        .split(",")
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean),
+    ];
 
     const isExplicitAdmin = adminAllowlist.includes(normalizedEmail);
     // Explicit security rule: Only allowlist or system can grant ORGANIZER role

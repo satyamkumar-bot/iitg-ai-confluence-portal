@@ -28,13 +28,9 @@ import { RegisterModal } from "@/components/events/RegisterModal";
 export function EventDetailsClient({
   event,
   relatedAnnouncements,
-  userRegistration,
-  currentUser,
 }: {
   event: EventItem;
   relatedAnnouncements: Announcement[];
-  userRegistration?: any;
-  currentUser?: any;
 }) {
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"overview" | "rules" | "faq">("overview");
@@ -104,28 +100,7 @@ export function EventDetailsClient({
 
               {/* Action Box */}
               <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3 min-w-[260px]">
-                {userRegistration ? (
-                  <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2.5 text-center shadow-xs">
-                    <div className="flex items-center justify-center gap-1.5 text-emerald-800 font-bold text-xs uppercase tracking-wide">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Already Registered</span>
-                    </div>
-                    <div className="text-[11px] text-emerald-950">
-                      Ref: <span className="font-mono font-bold">{userRegistration.reference_number}</span>
-                    </div>
-                    <div className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-200/80 text-emerald-900">
-                      Status: {userRegistration.registration_status}
-                    </div>
-                    <div className="pt-1">
-                      <Link
-                        href="/registrations"
-                        className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors"
-                      >
-                        <span>View in My Registrations</span>
-                      </Link>
-                    </div>
-                  </div>
-                ) : isPastDeadline ? (
+                {isPastDeadline ? (
                   <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-center">
                     <span className="text-xs font-bold text-rose-700 uppercase tracking-wide block">
                       Registration Closed
@@ -369,10 +344,10 @@ export function EventDetailsClient({
             <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 text-xs text-blue-950 space-y-3">
               <div className="flex items-center gap-2 font-bold text-blue-900">
                 <ShieldCheck className="w-4 h-4 text-cyan-700" />
-                <span>Centralized Microsoft Forms</span>
+                <span>Official Microsoft Forms</span>
               </div>
               <p className="text-slate-700 leading-relaxed text-[11px]">
-                Registrations are received via Microsoft Forms and automatically matched to your student profile using Microsoft Power Automate webhooks.
+                Registrations are submitted directly via the official Microsoft Forms questionnaire and reviewed by the event organizers.
               </p>
               <div className="text-[11px] text-slate-500 pt-1 border-t border-blue-200/60">
                 Need help? Contact <a href="mailto:aiconfluence@iitg.ac.in" className="text-cyan-700 underline">aiconfluence@iitg.ac.in</a>
@@ -387,7 +362,6 @@ export function EventDetailsClient({
         event={event}
         isOpen={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}
-        userRegistration={userRegistration}
       />
     </div>
   );

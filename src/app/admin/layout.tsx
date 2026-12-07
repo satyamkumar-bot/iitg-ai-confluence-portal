@@ -13,7 +13,7 @@ export default async function AdminLayout({
 
   // Strict server-side organizer authorization check
   if (!user) {
-    redirect("/auth/signin?callbackUrl=/admin");
+    redirect("/organizer/login?callbackUrl=/admin");
   }
 
   if (user.role !== "ORGANIZER") {
@@ -25,19 +25,15 @@ export default async function AdminLayout({
           </div>
           <h1 className="text-xl font-bold text-slate-900">Organizer Privileges Required</h1>
           <p className="text-xs text-slate-600 leading-relaxed">
-            You are signed in as <strong>{user.email}</strong> with the <strong>STUDENT</strong> role.
-            Administrative pages are restricted to authorized conference organizers.
+            Access to the administration portal is restricted strictly to authorized conference organizers.
           </p>
-          <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 text-left">
-            <strong>Development Note:</strong> In local testing mode, use the top switcher to switch to <em>Organizer (Admin)</em>, or add your email to the <code>ORGANIZER_ADMIN_EMAILS</code> environment variable.
-          </div>
           <div className="pt-2">
             <Link
-              href="/dashboard"
+              href="/events"
               className="inline-flex items-center gap-1.5 px-4 py-2 bg-iitg-navy-900 text-white rounded-lg text-xs font-semibold hover:bg-cyan-700 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Return to Student Dashboard</span>
+              <span>Return to Events Dashboard</span>
             </Link>
           </div>
         </div>

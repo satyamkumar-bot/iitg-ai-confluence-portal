@@ -6,12 +6,9 @@ import { useSession, signOut } from "next-auth/react";
 import {
   Sparkles,
   Calendar,
-  ClipboardList,
   Bell,
-  LayoutDashboard,
   ShieldCheck,
   LogOut,
-  LogIn,
   Menu,
   X,
 } from "lucide-react";
@@ -28,12 +25,6 @@ export function Navbar() {
   const navLinks = [
     { href: "/events", label: "Browse Events", icon: Calendar },
     { href: "/announcements", label: "Announcements", icon: Bell },
-    ...(session
-      ? [
-          { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-          { href: "/registrations", label: "My Registrations", icon: ClipboardList },
-        ]
-      : []),
     ...(isOrganizer
       ? [
           {
@@ -52,7 +43,7 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo / Branding */}
           <Link
-            href={session ? (isOrganizer ? "/admin" : "/events") : "/auth/signin"}
+            href={isOrganizer ? "/admin" : "/events"}
             className="flex items-center gap-3 group"
           >
             <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-iitg-cyan-500 to-iitg-navy-700 flex items-center justify-center text-white shadow-inner border border-iitg-cyan-400/30 group-hover:scale-105 transition-transform">
@@ -92,38 +83,30 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Right Action / Auth */}
+          {/* Right Action (Visible only when an Organizer is logged in) */}
           <div className="hidden md:flex items-center gap-3">
-            {session?.user ? (
+            {isOrganizer && session?.user ? (
               <div className="flex items-center gap-3">
                 <div className="text-right">
                   <div className="text-xs font-semibold text-white leading-none">
                     {session.user.name}
                   </div>
                   <div className="text-[10px] text-cyan-300 font-medium uppercase mt-0.5">
-                    {isOrganizer ? "Organizer / Admin" : "Student"}
+                    Organizer / Admin
                   </div>
                 </div>
                 <div className="w-8 h-8 rounded-full bg-cyan-600/30 border border-cyan-400/40 flex items-center justify-center font-bold text-xs text-cyan-200">
-                  {session.user.name?.charAt(0) || "U"}
+                  {session.user.name?.charAt(0) || "O"}
                 </div>
                 <button
-                  onClick={() => signOut({ callbackUrl: "/auth/signin" })}
+                  onClick={() => signOut({ callbackUrl: "/events" })}
                   title="Sign out"
                   className="p-1.5 text-slate-400 hover:text-white hover:bg-iitg-navy-800 rounded-md transition-colors"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
-            ) : (
-              <Link
-                href="/auth/signin"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-iitg-cyan-600 hover:bg-iitg-cyan-500 text-white text-xs font-semibold shadow-sm transition-all"
-              >
-                <LogIn className="w-4 h-4" />
-                Microsoft Sign In
-              </Link>
-            )}
+            ) : null}
           </div>
 
           {/* Mobile Menu Button */}
@@ -158,33 +141,24 @@ export function Navbar() {
               </Link>
             );
           })}
-          <div className="pt-2 border-t border-iitg-navy-800">
-            {session?.user ? (
+          {isOrganizer && session?.user && (
+            <div className="pt-2 border-t border-iitg-navy-800">
               <div className="flex items-center justify-between py-2">
                 <div>
                   <div className="text-sm font-medium text-white">{session.user.name}</div>
                   <div className="text-xs text-cyan-400 uppercase font-semibold">
-                    {(session.user as any).role}
+                    Organizer
                   </div>
                 </div>
                 <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
+                  onClick={() => signOut({ callbackUrl: "/events" })}
                   className="px-3 py-1.5 text-xs bg-rose-950/60 text-rose-300 border border-rose-800 rounded-md"
                 >
                   Sign Out
                 </button>
               </div>
-            ) : (
-              <Link
-                href="/auth/signin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-md text-sm font-medium"
-              >
-                <LogIn className="w-4 h-4" />
-                Sign in with Microsoft
-              </Link>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </header>

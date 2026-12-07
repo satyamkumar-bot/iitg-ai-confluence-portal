@@ -1,18 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { X, ExternalLink, ShieldCheck, AlertCircle, RefreshCw, FileText, CheckCircle2 } from "lucide-react";
-import { EventItem, Registration } from "@/types";
-import Link from "next/link";
+import { X, ExternalLink, ShieldCheck, AlertCircle, FileText } from "lucide-react";
+import { EventItem } from "@/types";
 
 interface RegisterModalProps {
   event: EventItem;
   isOpen: boolean;
   onClose: () => void;
-  userRegistration?: Registration | null;
 }
 
-export function RegisterModal({ event, isOpen, onClose, userRegistration }: RegisterModalProps) {
+export function RegisterModal({ event, isOpen, onClose }: RegisterModalProps) {
   const [embedView, setEmbedView] = useState(false);
 
   if (!isOpen) return null;
@@ -43,32 +41,7 @@ export function RegisterModal({ event, isOpen, onClose, userRegistration }: Regi
 
         {/* Modal Body */}
         <div className="p-6 overflow-y-auto space-y-5 text-sm">
-          {/* Already registered check */}
-          {userRegistration ? (
-            <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-900 space-y-3 text-center">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center mx-auto text-emerald-700">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-bold text-base text-emerald-950">You Are Already Registered!</h4>
-                <p className="text-xs text-emerald-800 mt-1">
-                  We have already received and confirmed your registration for this event.
-                </p>
-              </div>
-              <div className="p-3 bg-white/80 rounded-xl border border-emerald-200 font-mono text-xs">
-                Registration Ref: <span className="font-bold text-emerald-900">{userRegistration.reference_number}</span>
-                <span className="block text-[11px] text-emerald-700 mt-0.5">Status: {userRegistration.registration_status}</span>
-              </div>
-              <div className="pt-2 flex justify-center">
-                <Link
-                  href="/registrations"
-                  className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors"
-                >
-                  Go to My Registrations
-                </Link>
-              </div>
-            </div>
-          ) : isPastDeadline ? (
+          {isPastDeadline ? (
             <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div>
@@ -91,20 +64,17 @@ export function RegisterModal({ event, isOpen, onClose, userRegistration }: Regi
             </div>
           ) : (
             <>
-              {/* Important Synchronization Disclaimer */}
+              {/* Registration Instructions */}
               <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl text-blue-900 text-xs space-y-2">
                 <div className="flex items-center gap-2 font-bold text-blue-950">
-                  <RefreshCw className="w-4 h-4 text-cyan-600" />
-                  <span>Direct Registration Confirmation</span>
+                  <FileText className="w-4 h-4 text-cyan-600" />
+                  <span>Official Event Registration Form</span>
                 </div>
                 <p className="leading-relaxed">
-                  1. Fill out the official <strong>Microsoft Forms</strong> registration questionnaire for this event.
+                  1. Open the official <strong>Microsoft Forms</strong> registration questionnaire below.
                 </p>
                 <p className="leading-relaxed">
-                  2. Upon form submission, your registration is directly matched to your institutional student identity and marked <strong>Confirmed</strong>.
-                </p>
-                <p className="leading-relaxed">
-                  3. You can review your confirmed status anytime under <strong>My Registrations</strong>.
+                  2. Fill out all required details and submit — your response goes directly to the conference organizers for review.
                 </p>
               </div>
 
@@ -160,7 +130,7 @@ export function RegisterModal({ event, isOpen, onClose, userRegistration }: Regi
         <div className="p-4 border-t border-slate-100 flex items-center justify-between bg-slate-50 text-xs">
           <div className="flex items-center gap-1 text-slate-500">
             <ShieldCheck className="w-4 h-4 text-cyan-600" />
-            <span>Secure institutional integration</span>
+            <span>Official Microsoft Forms registration</span>
           </div>
           <button
             onClick={onClose}

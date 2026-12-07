@@ -1,15 +1,7 @@
 import { NextAuthOptions } from "next-auth";
-import AzureADProvider from "next-auth/providers/azure-ad";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { dataStore } from "../db/store";
 import { UserRole } from "@/types";
-
-const isAzureConfigured = Boolean(
-  process.env.AZURE_AD_CLIENT_ID &&
-  process.env.AZURE_AD_CLIENT_SECRET &&
-  process.env.AZURE_AD_TENANT_ID &&
-  process.env.AZURE_AD_CLIENT_ID !== "00000000-0000-0000-0000-000000000000"
-);
 
 export const DEFAULT_INSTITUTIONAL_USERS: Record<string, { pass: string; name: string; role: UserRole }> = {
   "k.satyam@op.iitg.ac.in": {
@@ -20,89 +12,54 @@ export const DEFAULT_INSTITUTIONAL_USERS: Record<string, { pass: string; name: s
   "s.vanshi@op.iitg.ac.in": {
     pass: "rb#AtQ8%C!gXkSV",
     name: "Vanshi Sethi",
-    role: "STUDENT",
+    role: "ORGANIZER",
   },
   "amarjeet.kumar@op.iitg.ac.in": {
     pass: "rb#AtQ8%C!gXkSA",
     name: "Amarjeet Kumar",
-    role: "STUDENT",
+    role: "ORGANIZER",
   },
 };
 
 export const authOptions: NextAuthOptions = {
   providers: [
-    // 1. Real Microsoft Entra ID (Azure AD) OAuth / OIDC Provider
-    ...(isAzureConfigured
-      ? [
-          AzureADProvider({
-            clientId: process.env.AZURE_AD_CLIENT_ID!,
-            clientSecret: process.env.AZURE_AD_CLIENT_SECRET!,
-            tenantId: process.env.AZURE_AD_TENANT_ID!,
-            authorization: {
-              params: {
-                scope: "openid profile email User.Read",
-              },
-            },
-          }),
-        ]
-      : []),
-
-    // 2. Institutional Credentials Provider
+    // Organizer ID & Password Credentials Provider (stored & verified against DB)
     CredentialsProvider({
       id: "credentials",
-      name: "Institutional Login",
+      name: "Organizer Portal Login",
       credentials: {
-        email: { label: "Email", type: "email" },
+        email: { label: "Organizer Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Please enter both email and password.");
+          throw new Error("Please enter both organizer email and password.");
         }
 
         const normalizedEmail = credentials.email.trim().toLowerCase();
         const configuredAccount = DEFAULT_INSTITUTIONAL_USERS[normalizedEmail];
 
-        if (configuredAccount) {
-          if (credentials.password !== configuredAccount.pass) {
-            throw new Error("Invalid password. Please check your credentials.");
-          }
-
-          let user = await dataStore.getUserByEmail(normalizedEmail);
-          if (!user) {
-            user = await dataStore.upsertUser({
-              email: normalizedEmail,
-              display_name: configuredAccount.name,
-              role: configuredAccount.role,
-              department: "Data Science and Artificial Intelligence",
-            });
-          }
-
-          return {
-            id: user.id,
-            email: user.email,
-            name: user.display_name,
-            role: user.role,
-          };
+        if (!configuredAccount) {
+          throw new Error("Unauthorized: Only registered conference organizers can sign in.");
         }
 
-        // Generic fallback for authorized organizers
-        const adminEmails = (process.env.ORGANIZER_ADMIN_EMAILS || "k.satyam@op.iitg.ac.in,confluence.admin@iitg.ac.in")
-          .split(",")
-          .map((e) => e.trim().toLowerCase())
-          .filter(Boolean);
+        if (credentials.password !== configuredAccount.pass) {
+          throw new Error("Invalid password. Please check your credentials.");
+        }
 
-        const isExplicitAdmin = adminEmails.includes(normalizedEmail);
-        const resolvedRole: UserRole = isExplicitAdmin ? "ORGANIZER" : "STUDENT";
-
+        // Verify or sync organizer record in database
         let user = await dataStore.getUserByEmail(normalizedEmail);
-        if (!user) {
+        if (!user || user.role !== "ORGANIZER") {
           user = await dataStore.upsertUser({
             email: normalizedEmail,
-            display_name: credentials.email.split("@")[0].replace(".", " "),
-            role: resolvedRole,
-            department: "Mehta Family School of Data Science and AI",
+            display_name: user?.display_name || configuredAccount.name,
+            role: "ORGANIZER",
+            department: user?.department || "Mehta Family School of Data Science and AI",
           });
+        }
+
+        if (user.role !== "ORGANIZER") {
+          throw new Error("Organizer privileges required.");
         }
 
         return {
@@ -121,39 +78,30 @@ export const authOptions: NextAuthOptions = {
   },
 
   pages: {
-    signIn: "/auth/signin",
+    signIn: "/organizer/login",
     error: "/auth/error",
   },
 
   callbacks: {
-    async signIn({ user, account, profile }) {
+    async signIn({ user }) {
       if (!user.email) return false;
 
       const normalizedEmail = user.email.toLowerCase().trim();
+      const configuredAccount = DEFAULT_INSTITUTIONAL_USERS[normalizedEmail];
+      if (!configuredAccount) {
+        return false;
+      }
 
-      // Check if email is in organizer allowlist
-      const adminEmails = (process.env.ORGANIZER_ADMIN_EMAILS || "k.satyam@op.iitg.ac.in,confluence.admin@iitg.ac.in")
-        .split(",")
-        .map((e) => e.trim().toLowerCase())
-        .filter(Boolean);
-
-      const isExplicitAdmin =
-        adminEmails.includes(normalizedEmail) ||
-        normalizedEmail === "k.satyam@op.iitg.ac.in";
-
-      const role: UserRole = isExplicitAdmin ? "ORGANIZER" : ((user as any).role || "STUDENT");
-
-      // Upsert into persistent store with secure server-controlled role
       const dbUser = await dataStore.upsertUser({
         email: normalizedEmail,
-        display_name: user.name || normalizedEmail.split("@")[0],
-        role,
-        microsoft_tenant_id: account?.providerAccountId ? (profile as any)?.tid : undefined,
-        microsoft_object_id: account?.providerAccountId ? (profile as any)?.oid : undefined,
-        avatar_url: user.image ?? undefined,
+        display_name: user.name || configuredAccount.name,
+        role: "ORGANIZER",
       });
 
-      // Pass the db id and assigned role back to user object for jwt callback
+      if (dbUser.role !== "ORGANIZER") {
+        return false;
+      }
+
       user.id = dbUser.id;
       (user as any).role = dbUser.role;
 

@@ -96,7 +96,7 @@ export default function BrowseEventsPage() {
           Browse Conference Events
         </h1>
         <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-          Explore all official tracks, keynotes, workshops, and challenges for AI Confluence. Select an event to review eligibility and access the synchronized registration form.
+          Explore all official tracks, keynotes, workshops, and challenges for AI Confluence. Select an event to review eligibility and access the official registration form.
         </p>
       </div>
 

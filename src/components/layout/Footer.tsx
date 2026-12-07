@@ -38,16 +38,6 @@ export function Footer() {
                   Announcements & Circulars
                 </Link>
               </li>
-              <li>
-                <Link href="/dashboard" className="hover:text-cyan-400 transition-colors">
-                  Student Dashboard
-                </Link>
-              </li>
-              <li>
-                <Link href="/registrations" className="hover:text-cyan-400 transition-colors">
-                  My Registrations
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -104,8 +94,7 @@ export function Footer() {
               Privacy & Inquiries
             </div>
             <p className="text-slate-400 leading-relaxed">
-              Student identities and response records are protected under institutional data privacy
-              guidelines. Form synchronization is authenticated via secure Microsoft Webhooks.
+              Event schedules, guidelines, and official registration links are managed directly by the AI Confluence organizing committee.
             </p>
             <div className="flex items-center gap-1.5 text-cyan-400">
               <Mail className="w-3.5 h-3.5 shrink-0" />
@@ -113,7 +102,7 @@ export function Footer() {
             </div>
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
               <Shield className="w-3 h-3" />
-              <span>Microsoft Entra ID Protected</span>
+              <span>Official IIT Guwahati Conference Portal</span>
             </div>
           </div>
         </div>

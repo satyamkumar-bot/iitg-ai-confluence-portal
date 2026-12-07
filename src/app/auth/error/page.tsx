@@ -16,21 +16,21 @@ export default function AuthErrorPage({
         </div>
         <h1 className="text-lg font-bold text-slate-900">Authentication Error</h1>
         <p className="text-xs text-slate-600">
-          The Microsoft Entra ID authentication request could not be completed.
+          The organizer authentication request could not be completed.
         </p>
         <div className="p-3 bg-slate-100 rounded-lg text-xs font-mono text-slate-800 break-all">
           Code: {error}
         </div>
         <p className="text-xs text-slate-500">
-          Please verify that your Microsoft account belongs to the authorized institutional tenant or contact the conference administrator.
+          Organizer access is restricted to registered conference organizers.
         </p>
-        <div className="pt-2">
+        <div className="pt-2 flex items-center justify-center gap-2">
           <Link
-            href="/auth/signin"
+            href="/events"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-iitg-navy-900 text-white text-xs font-semibold hover:bg-iitg-navy-800 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Return to Sign In</span>
+            <span>Back to Events</span>
           </Link>
         </div>
       </div>
