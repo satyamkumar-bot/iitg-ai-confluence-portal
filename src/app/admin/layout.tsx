@@ -42,9 +42,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] bg-slate-100 text-slate-900">
+    <div className="flex flex-col lg:flex-row min-h-[calc(100vh-4rem)] bg-slate-100 text-slate-900">
       <AdminSidebar />
-      <div className="flex-1 overflow-x-hidden p-6 lg:p-8">{children}</div>
+      <div className="flex-1 min-w-0 overflow-x-hidden p-4 sm:p-6 lg:p-8">{children}</div>
     </div>
   );
 }
