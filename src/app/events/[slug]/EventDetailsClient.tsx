@@ -8,15 +8,10 @@ import {
   Users,
   Clock,
   ShieldCheck,
-  AlertTriangle,
-  FileText,
   HelpCircle,
-  Award,
-  User,
   Mail,
   Phone,
   ArrowLeft,
-  Share2,
   ExternalLink,
   CheckCircle2,
   Bell,
@@ -35,10 +30,14 @@ export function EventDetailsClient({
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"overview" | "rules" | "faq">("overview");
 
-  const rules = Array.isArray(event.rules) ? event.rules : typeof event.rules === "string" && (event.rules as string).trim() ? [event.rules] : [];
-  const agenda = Array.isArray(event.agenda) ? event.agenda : [];
-  const prizes = Array.isArray(event.prizes) ? event.prizes : [];
-  const coordinators = Array.isArray(event.coordinator_information) ? event.coordinator_information : [];
+  const rules = Array.isArray(event.rules)
+    ? event.rules
+    : typeof event.rules === "string" && (event.rules as string).trim()
+    ? [event.rules]
+    : [];
+  const coordinators = Array.isArray(event.coordinator_information)
+    ? event.coordinator_information
+    : [];
   const faq = Array.isArray(event.faq) ? event.faq : [];
 
   const now = new Date();
@@ -48,34 +47,32 @@ export function EventDetailsClient({
   const isClosingSoon = !isPastDeadline && diffHours <= 72;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
+    <div className="min-h-screen bg-[#060a14] text-[#e9eefc] py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Breadcrumb & Navigation */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link
             href="/events"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-cyan-700 transition-colors"
+            className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#b9c4e0] hover:text-[#16e0c4] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to All Events</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 font-mono">ID: {event.id}</span>
-          </div>
+          <span className="font-mono text-[11px] text-[#5b688a]">ID: {event.id}</span>
         </div>
 
         {/* Hero Card */}
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="bg-gradient-to-br from-[#131c33]/80 to-[#080e1c]/90 rounded-3xl border border-[rgba(140,170,230,0.18)] overflow-hidden shadow-2xl">
           {event.banner_url && (
-            <div className="h-64 sm:h-80 w-full overflow-hidden relative">
+            <div className="h-64 sm:h-80 w-full overflow-hidden relative bg-[#080e1c]">
               <img
                 src={event.banner_url}
                 alt={event.title}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#080e1c] via-[#080e1c]/30 to-transparent" />
               <div className="absolute top-4 left-4 flex gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-900 shadow-sm">
+                <span className="px-3.5 py-1 rounded-full font-mono text-[11px] uppercase tracking-wider font-semibold bg-[#060a14]/85 text-[#16e0c4] border border-[#16e0c4]/40 backdrop-blur-xs">
                   {event.category}
                 </span>
               </div>
@@ -83,17 +80,17 @@ export function EventDetailsClient({
           )}
 
           <div className="p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-slate-100 pb-6">
-              <div className="space-y-2 max-w-3xl">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-[rgba(140,170,230,0.14)] pb-6">
+              <div className="space-y-2.5 max-w-3xl">
                 {!event.banner_url && (
-                  <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-cyan-100 text-cyan-800">
+                  <span className="inline-block px-3 py-1 rounded-full font-mono text-[11px] uppercase tracking-wider font-semibold bg-[#16e0c4]/15 text-[#16e0c4] border border-[#16e0c4]/30">
                     {event.category}
                   </span>
                 )}
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                <h1 className="font-display text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
                   {event.title}
                 </h1>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-[#b9c4e0] leading-relaxed">
                   {event.short_description}
                 </p>
               </div>
@@ -101,72 +98,82 @@ export function EventDetailsClient({
               {/* Action Box */}
               <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3 min-w-[260px]">
                 {isPastDeadline ? (
-                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-center">
-                    <span className="text-xs font-bold text-rose-700 uppercase tracking-wide block">
+                  <div className="p-3.5 bg-[#ff5252]/10 border border-[#ff5252]/40 rounded-2xl text-center">
+                    <span className="font-mono text-xs font-bold text-[#ff8585] uppercase tracking-wider block">
                       Registration Closed
                     </span>
-                    <span className="text-[11px] text-rose-600 block mt-0.5">
+                    <span className="text-[11px] text-[#b9c4e0] block mt-1">
                       Deadline passed: {formatDate(event.registration_close_at)}
                     </span>
                   </div>
                 ) : (
                   <button
                     onClick={() => setIsRegisterOpen(true)}
-                    className="w-full py-3.5 px-6 rounded-xl bg-iitg-navy-900 hover:bg-cyan-700 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 group"
+                    className="w-full py-3.5 px-6 rounded-full iitg-grad-bg text-[#04101f] font-mono uppercase tracking-wider font-bold text-xs shadow-[0_8px_30px_rgba(58,160,255,0.3)] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 group"
                   >
                     <span>Register Now via MS Forms</span>
-                    <ExternalLink className="w-4 h-4 text-cyan-300 group-hover:translate-x-0.5 transition-transform" />
+                    <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 )}
 
-                <div className="text-center text-[11px] text-slate-500">
-                  <span className="font-semibold text-slate-700">Deadline:</span>{" "}
+                <div className="text-center text-[11px] text-[#8391b4]">
+                  <span className="font-semibold text-[#e9eefc]">Deadline:</span>{" "}
                   {formatDateTime(event.registration_close_at)}
                 </div>
               </div>
             </div>
 
             {/* Event Key Highlights Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-2 text-xs">
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                <span className="text-slate-500 font-semibold uppercase text-[10px] flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-cyan-600" /> Date & Time
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-1 text-xs">
+              <div className="p-4 rounded-2xl bg-[#080e1c]/80 border border-[rgba(140,170,230,0.14)] space-y-1">
+                <span className="font-mono text-[#8391b4] font-semibold uppercase text-[10px] tracking-wider flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#16e0c4]" /> Date &amp; Time
                 </span>
-                <div className="font-bold text-slate-900">{formatDate(event.event_start_at || event.registration_open_at)}</div>
-                <div className="text-slate-500 text-[11px]">Starts {formatDateTime(event.event_start_at || event.registration_open_at)}</div>
+                <div className="font-display font-bold text-white">
+                  {formatDate(event.event_start_at || event.registration_open_at)}
+                </div>
+                <div className="text-[#8391b4] text-[11px]">
+                  Starts {formatDateTime(event.event_start_at || event.registration_open_at)}
+                </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                <span className="text-slate-500 font-semibold uppercase text-[10px] flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-cyan-600" /> Venue & Mode
+              <div className="p-4 rounded-2xl bg-[#080e1c]/80 border border-[rgba(140,170,230,0.14)] space-y-1">
+                <span className="font-mono text-[#8391b4] font-semibold uppercase text-[10px] tracking-wider flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#3aa0ff]" /> Venue &amp; Mode
                 </span>
-                <div className="font-bold text-slate-900 truncate">{event.venue}</div>
-                <div className="text-slate-500 text-[11px]">{event.participation_mode.replace("_", " ")}</div>
+                <div className="font-display font-bold text-white truncate">{event.venue}</div>
+                <div className="text-[#8391b4] text-[11px]">
+                  {event.participation_mode.replace("_", " ")}
+                </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                <span className="text-slate-500 font-semibold uppercase text-[10px] flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-cyan-600" /> Team Format
+              <div className="p-4 rounded-2xl bg-[#080e1c]/80 border border-[rgba(140,170,230,0.14)] space-y-1">
+                <span className="font-mono text-[#8391b4] font-semibold uppercase text-[10px] tracking-wider flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#8b6cff]" /> Team Format
                 </span>
-                <div className="font-bold text-slate-900">
+                <div className="font-display font-bold text-white">
                   {event.participation_type === "TEAM"
                     ? `${event.minimum_team_size} - ${event.maximum_team_size} Members`
                     : event.participation_type === "INDIVIDUAL"
                     ? "Individual"
                     : "Individual or Team"}
                 </div>
-                <div className="text-slate-500 text-[11px]">{event.participation_type}</div>
+                <div className="text-[#8391b4] text-[11px]">{event.participation_type}</div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
-                <span className="text-slate-500 font-semibold uppercase text-[10px] flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-amber-600" /> Status
+              <div className="p-4 rounded-2xl bg-[#080e1c]/80 border border-[rgba(140,170,230,0.14)] space-y-1">
+                <span className="font-mono text-[#8391b4] font-semibold uppercase text-[10px] tracking-wider flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-amber-400" /> Status
                 </span>
-                <div className="font-bold text-slate-900">
+                <div className="font-display font-bold text-white">
                   {isPastDeadline ? "Closed" : isClosingSoon ? "Closing Soon" : "Open"}
                 </div>
-                <div className="text-slate-500 text-[11px]">
-                  {isClosingSoon ? "Less than 72 hours remaining" : "Accepting submissions"}
+                <div className="text-[#8391b4] text-[11px]">
+                  {isPastDeadline
+                    ? "Window ended"
+                    : isClosingSoon
+                    ? "Less than 72 hours remaining"
+                    : "Accepting submissions"}
                 </div>
               </div>
             </div>
@@ -174,7 +181,7 @@ export function EventDetailsClient({
         </div>
 
         {/* Content Tabs Navigation */}
-        <div className="flex border-b border-slate-200 gap-2 overflow-x-auto text-xs font-semibold">
+        <div className="flex border-b border-[rgba(140,170,230,0.14)] gap-2 overflow-x-auto font-mono text-xs uppercase tracking-wider">
           {[
             { id: "overview", label: "Overview & Objectives" },
             { id: "rules", label: "Eligibility & Rules" },
@@ -183,10 +190,10 @@ export function EventDetailsClient({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`pb-3 px-3 transition-colors border-b-2 whitespace-nowrap ${
+              className={`pb-3 px-4 transition-colors border-b-2 whitespace-nowrap ${
                 activeTab === tab.id
-                  ? "border-cyan-600 text-cyan-700 font-bold"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "border-[#16e0c4] text-[#16e0c4] font-semibold"
+                  : "border-transparent text-[#8391b4] hover:text-[#e9eefc]"
               }`}
             >
               {tab.label}
@@ -199,10 +206,12 @@ export function EventDetailsClient({
           {/* Main Tab Content (2 cols) */}
           <div className="lg:col-span-2 space-y-6">
             {activeTab === "overview" && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+              <div className="bg-[#0e1526] p-6 sm:p-8 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-6">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">Event Description</h3>
-                  <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                  <h3 className="font-display text-lg font-bold text-white mb-3">
+                    Event Description
+                  </h3>
+                  <div className="text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line">
                     {event.full_description}
                   </div>
                 </div>
@@ -210,18 +219,22 @@ export function EventDetailsClient({
             )}
 
             {activeTab === "rules" && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+              <div className="bg-[#0e1526] p-6 sm:p-8 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-6">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">Eligibility Criteria</h3>
-                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed">
+                  <h3 className="font-display text-base font-bold text-white mb-2">
+                    Eligibility Criteria
+                  </h3>
+                  <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs text-[#b9c4e0] leading-relaxed">
                     {event.eligibility}
                   </div>
                 </div>
 
                 {event.prerequisites && (
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 mb-2">Prerequisites & Recommended Background</h3>
-                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed">
+                    <h3 className="font-display text-base font-bold text-white mb-2">
+                      Prerequisites &amp; Recommended Background
+                    </h3>
+                    <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs text-[#b9c4e0] leading-relaxed">
                       {event.prerequisites}
                     </div>
                   </div>
@@ -229,22 +242,28 @@ export function EventDetailsClient({
 
                 {event.selection_criteria && (
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 mb-2">Selection & Evaluation Criteria</h3>
-                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed">
+                    <h3 className="font-display text-base font-bold text-white mb-2">
+                      Selection &amp; Evaluation Criteria
+                    </h3>
+                    <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs text-[#b9c4e0] leading-relaxed">
                       {event.selection_criteria}
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-2">Rules & Regulations</h3>
+                  <h3 className="font-display text-base font-bold text-white mb-3">
+                    Rules &amp; Regulations
+                  </h3>
                   {rules.length === 0 ? (
-                    <p className="text-xs text-slate-500">Standard conference code of conduct applies.</p>
+                    <p className="text-xs text-[#8391b4]">
+                      Standard conference code of conduct applies.
+                    </p>
                   ) : (
-                    <ul className="space-y-2 text-xs text-slate-700">
+                    <ul className="space-y-2.5 text-xs text-[#b9c4e0]">
                       {rules.map((rule, idx) => (
                         <li key={idx} className="flex items-start gap-2.5">
-                          <CheckCircle2 className="w-4 h-4 text-cyan-600 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-[#16e0c4] shrink-0 mt-0.5" />
                           <span>{rule}</span>
                         </li>
                       ))}
@@ -255,31 +274,39 @@ export function EventDetailsClient({
             )}
 
             {activeTab === "faq" && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-6">
+              <div className="bg-[#0e1526] p-6 sm:p-8 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-6">
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-3">Event Coordinators</h3>
+                  <h3 className="font-display text-base font-bold text-white mb-3">
+                    Event Coordinators
+                  </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {coordinators.map((coord, idx) => (
-                      <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-cyan-100 text-cyan-800 font-bold flex items-center justify-center">
+                      <div
+                        key={idx}
+                        className="p-4 rounded-xl bg-[#080e1c] border border-[rgba(140,170,230,0.14)] space-y-2 text-xs"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-[#16e0c4]/15 border border-[#16e0c4]/40 text-[#16e0c4] font-bold flex items-center justify-center">
                             {coord.name.charAt(0)}
                           </div>
                           <div>
-                            <div className="font-bold text-slate-900">{coord.name}</div>
-                            <div className="text-slate-500 text-[11px]">{coord.role}</div>
+                            <div className="font-bold text-white">{coord.name}</div>
+                            <div className="text-[#8391b4] text-[11px]">{coord.role}</div>
                           </div>
                         </div>
-                        <div className="pt-1 space-y-1 text-slate-600">
+                        <div className="pt-1 space-y-1 text-[#b9c4e0]">
                           <div className="flex items-center gap-1.5">
-                            <Mail className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
-                            <a href={`mailto:${coord.email}`} className="text-cyan-700 hover:underline">
+                            <Mail className="w-3.5 h-3.5 text-[#16e0c4] shrink-0" />
+                            <a
+                              href={`mailto:${coord.email}`}
+                              className="text-[#16e0c4] hover:underline"
+                            >
                               {coord.email}
                             </a>
                           </div>
                           {coord.phone && (
                             <div className="flex items-center gap-1.5">
-                              <Phone className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
+                              <Phone className="w-3.5 h-3.5 text-[#3aa0ff] shrink-0" />
                               <span>{coord.phone}</span>
                             </div>
                           )}
@@ -290,18 +317,27 @@ export function EventDetailsClient({
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 mb-3">Frequently Asked Questions</h3>
+                  <h3 className="font-display text-base font-bold text-white mb-3">
+                    Frequently Asked Questions
+                  </h3>
                   {faq.length === 0 ? (
-                    <p className="text-xs text-slate-500">No FAQs posted yet for this event.</p>
+                    <p className="text-xs text-[#8391b4]">
+                      No FAQs posted yet for this event.
+                    </p>
                   ) : (
                     <div className="space-y-3">
                       {faq.map((item, idx) => (
-                        <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs">
-                          <div className="font-bold text-slate-900 flex items-start gap-2">
-                            <HelpCircle className="w-4 h-4 text-cyan-600 shrink-0 mt-0.5" />
+                        <div
+                          key={idx}
+                          className="p-4 rounded-xl bg-[#080e1c] border border-[rgba(140,170,230,0.14)] space-y-1.5 text-xs"
+                        >
+                          <div className="font-bold text-white flex items-start gap-2">
+                            <HelpCircle className="w-4 h-4 text-[#16e0c4] shrink-0 mt-0.5" />
                             <span>{item.question}</span>
                           </div>
-                          <div className="text-slate-600 pl-6 leading-relaxed">{item.answer}</div>
+                          <div className="text-[#b9c4e0] pl-6 leading-relaxed">
+                            {item.answer}
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -311,46 +347,59 @@ export function EventDetailsClient({
             )}
           </div>
 
-          {/* Right Sidebar: Related Announcements & Registration Box (1 col) */}
+          {/* Right Sidebar */}
           <div className="space-y-6">
             {/* Related Announcements */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                <Bell className="w-4 h-4 text-cyan-600" />
+            <div className="bg-[#0e1526] p-5 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-3">
+              <h3 className="font-display font-bold text-sm text-white flex items-center gap-2">
+                <Bell className="w-4 h-4 text-[#16e0c4]" />
                 <span>Related Announcements</span>
               </h3>
 
               {relatedAnnouncements.length === 0 ? (
-                <p className="text-xs text-slate-500">No specific updates posted for this event yet.</p>
+                <p className="text-xs text-[#8391b4]">
+                  No specific updates posted for this event yet.
+                </p>
               ) : (
                 <div className="space-y-2.5">
                   {relatedAnnouncements.map((ann) => (
-                    <div key={ann.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                    <div
+                      key={ann.id}
+                      className="p-3 rounded-xl bg-[#080e1c] border border-[rgba(140,170,230,0.14)] text-xs space-y-1"
+                    >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                        <span className="font-mono font-bold text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
                           {ann.priority}
                         </span>
-                        <span className="text-slate-400 text-[10px]">{formatDate(ann.published_at)}</span>
+                        <span className="text-[#5b688a] text-[10px]">
+                          {formatDate(ann.published_at)}
+                        </span>
                       </div>
-                      <h4 className="font-semibold text-slate-900">{ann.title}</h4>
-                      <p className="text-slate-600 line-clamp-3">{ann.body}</p>
+                      <h4 className="font-semibold text-white">{ann.title}</h4>
+                      <p className="text-[#8391b4] line-clamp-3">{ann.body}</p>
                     </div>
                   ))}
                 </div>
               )}
             </div>
 
-            {/* Quick Registration Disclaimer */}
-            <div className="bg-blue-50/70 border border-blue-200 rounded-2xl p-5 text-xs text-blue-950 space-y-3">
-              <div className="flex items-center gap-2 font-bold text-blue-900">
-                <ShieldCheck className="w-4 h-4 text-cyan-700" />
+            {/* Official Microsoft Forms Box */}
+            <div className="bg-gradient-to-br from-[#131c33] to-[#080e1c] border border-[#16e0c4]/25 rounded-2xl p-5 text-xs text-[#e9eefc] space-y-3">
+              <div className="flex items-center gap-2 font-display font-bold text-[#16e0c4]">
+                <ShieldCheck className="w-4 h-4" />
                 <span>Official Microsoft Forms</span>
               </div>
-              <p className="text-slate-700 leading-relaxed text-[11px]">
+              <p className="text-[#b9c4e0] leading-relaxed text-[11px]">
                 Registrations are submitted directly via the official Microsoft Forms questionnaire and reviewed by the event organizers.
               </p>
-              <div className="text-[11px] text-slate-500 pt-1 border-t border-blue-200/60">
-                Need help? Contact <a href="mailto:aiconfluence@iitg.ac.in" className="text-cyan-700 underline">aiconfluence@iitg.ac.in</a>
+              <div className="text-[11px] text-[#8391b4] pt-2 border-t border-[rgba(140,170,230,0.14)]">
+                Need help? Contact{" "}
+                <a
+                  href="mailto:aiconfluence@iitg.ac.in"
+                  className="text-[#16e0c4] hover:underline"
+                >
+                  aiconfluence@iitg.ac.in
+                </a>
               </div>
             </div>
           </div>

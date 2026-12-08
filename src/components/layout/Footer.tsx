@@ -1,68 +1,71 @@
 import Link from "next/link";
-import { ExternalLink, Shield, Mail, MapPin } from "lucide-react";
+import { ExternalLink, Mail, MapPin } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-iitg-navy-950 text-slate-400 border-t border-iitg-navy-800 text-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Column 1: Info */}
-          <div className="md:col-span-1 space-y-3">
-            <div className="text-white font-bold text-sm tracking-wide uppercase">
-              IIT Guwahati AI Confluence
-            </div>
-            <p className="text-slate-400 leading-relaxed">
-              Centralized Event Registration & Participation Portal for the flagship AI Confluence organized by the{" "}
-              <strong className="text-slate-200">
-                Mehta Family School of Data Science and Artificial Intelligence (MFSDSAI)
-              </strong>
-              , Indian Institute of Technology Guwahati.
+    <footer className="bg-[#080e1c] text-[#b9c4e0] border-t border-[rgba(140,170,230,0.14)] text-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* Column 1: Official IITG Logo & Info */}
+          <div className="space-y-3">
+            <img
+              src="/images/iitg-white-logo.png"
+              alt="Outreach, Education & Skilling, IIT Guwahati"
+              className="h-11 w-auto object-contain"
+            />
+            <p className="text-[#8391b4] leading-relaxed">
+              IIT Guwahati Artificial Intelligence Confluence 2026 &bull; 26&ndash;27 December 2026.
+              Event registration &amp; track portal.
             </p>
-            <div className="flex items-center gap-1.5 text-slate-400">
-              <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-              <span>IIT Guwahati, Amingaon, Guwahati, Assam 781039</span>
+            <div className="flex items-center gap-1.5 text-[#8391b4]">
+              <MapPin className="w-3.5 h-3.5 text-[#16e0c4] shrink-0" />
+              <span>North Guwahati, Assam 781039</span>
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
+          {/* Column 2: Portal Navigation */}
           <div className="space-y-3">
-            <div className="text-white font-semibold text-xs uppercase tracking-wider">Navigation</div>
-            <ul className="space-y-2">
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#5b688a]">
+              Portal
+            </div>
+            <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/events" className="hover:text-cyan-400 transition-colors">
+                <Link href="/events" className="hover:text-[#16e0c4] transition-colors">
                   Browse All Events
                 </Link>
               </li>
               <li>
-                <Link href="/announcements" className="hover:text-cyan-400 transition-colors">
-                  Announcements & Circulars
+                <Link href="/announcements" className="hover:text-[#16e0c4] transition-colors">
+                  Announcements &amp; Circulars
                 </Link>
               </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Institutional Links */}
-          <div className="space-y-3">
-            <div className="text-white font-semibold text-xs uppercase tracking-wider">Institutional Links</div>
-            <ul className="space-y-2">
               <li>
                 <a
                   href="https://oes.iitg.ac.in/ai-confluence/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#16e0c4] transition-colors"
                 >
-                  AI Confluence 2025 Archive <ExternalLink className="w-3 h-3" />
+                  AI Confluence 2026 Site <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Organizers */}
+          <div className="space-y-3">
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#5b688a]">
+              Organizers
+            </div>
+            <ul className="space-y-2 text-sm">
               <li>
                 <a
-                  href="https://event.iitg.ac.in/ai_confluence2024/AI_Confluence2024_brochure.pdf"
+                  href="https://iitg.ac.in/oes/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#16e0c4] transition-colors"
                 >
-                  AI Confluence 2024 Brochure <ExternalLink className="w-3 h-3" />
+                  Outreach, Education &amp; Skilling <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
               <li>
@@ -70,50 +73,72 @@ export function Footer() {
                   href="https://www.iitg.ac.in/dsai/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#16e0c4] transition-colors"
                 >
-                  MFSDSAI IIT Guwahati <ExternalLink className="w-3 h-3" />
+                  Mehta Family School of DS &amp; AI <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://www.iitg.ac.in"
+                  href="https://iitg.ac.in/oes/odp/bsc"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 hover:text-cyan-400 transition-colors"
+                  className="inline-flex items-center gap-1 hover:text-[#16e0c4] transition-colors"
                 >
-                  IIT Guwahati Main Portal <ExternalLink className="w-3 h-3" />
+                  BSc (Hons) Online Degree <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Privacy & Support */}
+          {/* Column 4: Contact & Past Editions */}
           <div className="space-y-3">
-            <div className="text-white font-semibold text-xs uppercase tracking-wider">
-              Privacy & Inquiries
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#5b688a]">
+              Contact &amp; Editions
             </div>
-            <p className="text-slate-400 leading-relaxed">
-              Event schedules, guidelines, and official registration links are managed directly by the AI Confluence organizing committee.
-            </p>
-            <div className="flex items-center gap-1.5 text-cyan-400">
-              <Mail className="w-3.5 h-3.5 shrink-0" />
-              <span>aiconfluence@iitg.ac.in</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-slate-500 text-[11px]">
-              <Shield className="w-3 h-3" />
-              <span>Official IIT Guwahati Conference Portal</span>
+            <div className="space-y-2 text-sm">
+              <a
+                href="mailto:oesoff@iitg.ac.in"
+                className="flex items-center gap-1.5 text-[#16e0c4] hover:underline"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span>oesoff@iitg.ac.in</span>
+              </a>
+              <a
+                href="mailto:aiconfluence@iitg.ac.in"
+                className="flex items-center gap-1.5 text-[#b9c4e0] hover:text-[#16e0c4] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" />
+                <span>aiconfluence@iitg.ac.in</span>
+              </a>
+              <div className="pt-1 flex flex-wrap gap-3 text-xs font-mono uppercase tracking-wider text-[#8391b4]">
+                <a
+                  href="https://oes.iitg.ac.in/ai-confluence/2025"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[#16e0c4]"
+                >
+                  2025 Edition
+                </a>
+                <a
+                  href="https://oes.iitg.ac.in/ai-confluence/event-photos/2024"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-[#16e0c4]"
+                >
+                  2024 Photos
+                </a>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-iitg-navy-800 mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between text-slate-400 text-[11px] gap-2">
+        <div className="border-t border-[rgba(140,170,230,0.14)] mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[#5b688a] gap-2">
           <div>
-            &copy; {new Date().getFullYear()} Mehta Family School of Data Science and Artificial
-            Intelligence, IIT Guwahati. All rights reserved.
+            &copy; {new Date().getFullYear()} AI Confluence &bull; Indian Institute of Technology Guwahati
           </div>
-          <div className="text-slate-400">
-            Intended for AI Confluence conferences &bull; Not an endorsement of unofficial materials.
+          <div>
+            MFSDSAI &amp; Outreach, Education and Skilling
           </div>
         </div>
       </div>
