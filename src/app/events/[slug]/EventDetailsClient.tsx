@@ -7,7 +7,6 @@ import {
   MapPin,
   Users,
   Clock,
-  ShieldCheck,
   HelpCircle,
   Mail,
   Phone,
@@ -45,6 +44,16 @@ export function EventDetailsClient({
   const isPastDeadline = deadline <= now;
   const diffHours = (deadline.getTime() - now.getTime()) / (1000 * 60 * 60);
   const isClosingSoon = !isPastDeadline && diffHours <= 72;
+
+  const formattedParagraphs = (event.full_description || "")
+    .split(/\r?\n\s*\r?\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const lines = block.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const isListBlock = lines.some((l) => /^([-*•]|\d+[.)])\s/.test(l));
+      return isListBlock ? lines.join("\n") : lines.join(" ");
+    });
 
   return (
     <div className="min-h-screen bg-[#060a14] text-[#e9eefc] py-8">
@@ -111,7 +120,7 @@ export function EventDetailsClient({
                     onClick={() => setIsRegisterOpen(true)}
                     className="w-full py-3.5 px-6 rounded-full iitg-grad-bg text-[#04101f] font-mono uppercase tracking-wider font-bold text-xs shadow-[0_8px_30px_rgba(58,160,255,0.3)] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 group"
                   >
-                    <span>Register Now via MS Forms</span>
+                    <span>Register Now</span>
                     <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 )}
@@ -203,16 +212,20 @@ export function EventDetailsClient({
 
         {/* Tab Panels */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Tab Content (2 cols) */}
-          <div className="lg:col-span-2 space-y-6">
+          {/* Main Tab Content */}
+          <div className={`${relatedAnnouncements.length > 0 ? "lg:col-span-2" : "lg:col-span-3"} space-y-6`}>
             {activeTab === "overview" && (
               <div className="bg-[#0e1526] p-6 sm:p-8 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-6">
                 <div>
                   <h3 className="font-display text-lg font-bold text-white mb-3">
                     Event Description
                   </h3>
-                  <div className="text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line">
-                    {event.full_description}
+                  <div className="space-y-3 text-xs sm:text-sm text-[#b9c4e0] leading-relaxed">
+                    {formattedParagraphs.map((paragraph, idx) => (
+                      <p key={idx} className="whitespace-pre-line break-words">
+                        {paragraph}
+                      </p>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -347,20 +360,15 @@ export function EventDetailsClient({
             )}
           </div>
 
-          {/* Right Sidebar */}
-          <div className="space-y-6">
-            {/* Related Announcements */}
-            <div className="bg-[#0e1526] p-5 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-3">
-              <h3 className="font-display font-bold text-sm text-white flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#16e0c4]" />
-                <span>Related Announcements</span>
-              </h3>
+          {/* Right Sidebar (Shown when event has announcements) */}
+          {relatedAnnouncements.length > 0 && (
+            <div className="space-y-6">
+              <div className="bg-[#0e1526] p-5 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-3">
+                <h3 className="font-display font-bold text-sm text-white flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-[#16e0c4]" />
+                  <span>Related Announcements</span>
+                </h3>
 
-              {relatedAnnouncements.length === 0 ? (
-                <p className="text-xs text-[#8391b4]">
-                  No specific updates posted for this event yet.
-                </p>
-              ) : (
                 <div className="space-y-2.5">
                   {relatedAnnouncements.map((ann) => (
                     <div
@@ -380,29 +388,9 @@ export function EventDetailsClient({
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-
-            {/* Official Microsoft Forms Box */}
-            <div className="bg-gradient-to-br from-[#131c33] to-[#080e1c] border border-[#16e0c4]/25 rounded-2xl p-5 text-xs text-[#e9eefc] space-y-3">
-              <div className="flex items-center gap-2 font-display font-bold text-[#16e0c4]">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Official Microsoft Forms</span>
-              </div>
-              <p className="text-[#b9c4e0] leading-relaxed text-[11px]">
-                Registrations are submitted directly via the official Microsoft Forms questionnaire and reviewed by the event organizers.
-              </p>
-              <div className="text-[11px] text-[#8391b4] pt-2 border-t border-[rgba(140,170,230,0.14)]">
-                Need help? Contact{" "}
-                <a
-                  href="mailto:aiconfluence@iitg.ac.in"
-                  className="text-[#16e0c4] hover:underline"
-                >
-                  aiconfluence@iitg.ac.in
-                </a>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 

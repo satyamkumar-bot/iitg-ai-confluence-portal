@@ -63,6 +63,9 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
   const [coordinators, setCoordinators] = useState(
     initialEvent?.coordinator_information || [{ name: "Satyam Kumar", role: "Lead Organizer", email: "k.satyam@op.iitg.ac.in", phone: "+91-9876543210" }]
   );
+  const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>(
+    Array.isArray(initialEvent?.faq) ? initialEvent.faq : []
+  );
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
@@ -162,7 +165,9 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
       prizes,
       certificate_information: certificateInfo || null,
       coordinator_information: coordinators,
-      faq: initialEvent?.faq || [],
+      faq: faqs
+        .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+        .filter((f) => f.question.length > 0 && f.answer.length > 0),
       microsoft_forms_url: msFormsUrl || null,
       publication_status: publicationStatus,
     };
@@ -605,6 +610,80 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Frequently Asked Questions (FAQ) */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">Frequently Asked Questions (FAQ)</h3>
+            <p className="text-[11px] text-slate-500">
+              Add questions and answers displayed to participants on the event page.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFaqs([...faqs, { question: "", answer: "" }])}
+            className="flex items-center gap-1 text-xs font-semibold text-cyan-700 hover:text-cyan-800 shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add FAQ</span>
+          </button>
+        </div>
+
+        {faqs.length === 0 ? (
+          <div className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
+            No FAQs added yet. Click <strong>+ Add FAQ</strong> to add a question and answer.
+          </div>
+        ) : (
+          <div className="space-y-3 text-xs">
+            {faqs.map((item, idx) => (
+              <div key={idx} className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-500 uppercase text-[10px]">
+                    FAQ #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setFaqs(faqs.filter((_, i) => i !== idx))}
+                    className="p-1 text-slate-400 hover:text-rose-600 transition-colors"
+                    title="Remove FAQ"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-700">Question</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Who is eligible to participate?"
+                    value={item.question}
+                    onChange={(e) => {
+                      const copy = [...faqs];
+                      copy[idx] = { ...copy[idx], question: e.target.value };
+                      setFaqs(copy);
+                    }}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-cyan-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-700">Answer</label>
+                  <textarea
+                    rows={2}
+                    placeholder="Provide a clear answer for participants..."
+                    value={item.answer}
+                    onChange={(e) => {
+                      const copy = [...faqs];
+                      copy[idx] = { ...copy[idx], answer: e.target.value };
+                      setFaqs(copy);
+                    }}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-cyan-500"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </form>
   );

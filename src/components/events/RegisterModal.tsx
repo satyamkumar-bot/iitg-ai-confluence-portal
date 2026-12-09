@@ -135,7 +135,7 @@ export function RegisterModal({ event, isOpen, onClose }: RegisterModalProps) {
         <div className="p-4 border-t border-[rgba(140,170,230,0.14)] flex items-center justify-between bg-[#080e1c] text-xs">
           <div className="flex items-center gap-1.5 text-[#8391b4]">
             <ShieldCheck className="w-4 h-4 text-[#16e0c4]" />
-            <span>Official Microsoft Forms registration</span>
+            <span>AI Confluence 2026 Registration</span>
           </div>
           <button
             onClick={onClose}
