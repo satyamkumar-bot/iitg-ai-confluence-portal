@@ -104,13 +104,6 @@ export function Footer() {
                 <Mail className="w-3.5 h-3.5 shrink-0" />
                 <span>oesoff@iitg.ac.in</span>
               </a>
-              <a
-                href="mailto:aiconfluence@iitg.ac.in"
-                className="flex items-center gap-1.5 text-[#b9c4e0] hover:text-[#16e0c4] transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5 shrink-0" />
-                <span>aiconfluence@iitg.ac.in</span>
-              </a>
               <div className="pt-1 flex flex-wrap gap-3 text-xs font-mono uppercase tracking-wider text-[#8391b4]">
                 <a
                   href="https://oes.iitg.ac.in/ai-confluence/2025"
