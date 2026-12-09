@@ -2,7 +2,8 @@ import { dataStore } from "@/lib/db/store";
 import { Bell, ExternalLink } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
-export const revalidate = 60; // Cache on edge/CDN for 60 seconds
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function AnnouncementsPage() {
   const announcements = await dataStore.getAnnouncements({ activeOnly: true });

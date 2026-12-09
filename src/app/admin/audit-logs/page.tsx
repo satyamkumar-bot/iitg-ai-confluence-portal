@@ -3,6 +3,9 @@ import { ScrollText, ShieldCheck, User } from "lucide-react";
 import { formatDateTime } from "@/lib/utils";
 import { DemoDataNotice } from "@/components/common/DemoDataNotice";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function AdminAuditLogsPage() {
   const auditLogs = await dataStore.getAuditLogs();
 

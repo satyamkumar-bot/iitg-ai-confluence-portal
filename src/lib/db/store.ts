@@ -18,7 +18,7 @@ import {
   SEED_AUDIT_LOGS,
 } from "./seed-data";
 import { generateRegistrationReference } from "../utils";
-import { supabasePublic, isSupabaseConfigured } from "./supabase";
+import { supabasePublic, supabaseAdmin, isSupabaseConfigured } from "./supabase";
 
 function generateUUID(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -1013,6 +1013,36 @@ class DataStore {
   // ANNOUNCEMENTS
   // ============================================================================
   async getAnnouncements(options?: { eventId?: string; activeOnly?: boolean }): Promise<Announcement[]> {
+    const db = supabaseAdmin || supabasePublic;
+    if (isSupabaseConfigured && db) {
+      try {
+        const { data, error } = await db
+          .from("announcements")
+          .select("*, events(title)")
+          .order("published_at", { ascending: false });
+
+        if (!error && data && data.length > 0) {
+          let list = data.map((row: any) => ({
+            ...row,
+            event_title: row.events?.title || row.event_title,
+          })) as Announcement[];
+
+          if (options?.eventId) {
+            list = list.filter((a) => !a.event_id || a.event_id === options.eventId);
+          }
+
+          if (options?.activeOnly) {
+            const now = new Date();
+            list = list.filter((a) => !a.expires_at || new Date(a.expires_at) > now);
+          }
+
+          return list;
+        }
+      } catch (err) {
+        console.error("Supabase getAnnouncements error:", err);
+      }
+    }
+
     let list = [...this.announcements];
 
     if (options?.eventId) {
@@ -1033,14 +1063,39 @@ class DataStore {
     data: Omit<Announcement, "id" | "created_at" | "updated_at">,
     actorId?: string
   ): Promise<Announcement> {
+    const nowIso = new Date().toISOString();
     const newAnn: Announcement = {
       ...data,
-      id: `ann-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
+      id: generateUUID(),
+      created_at: nowIso,
+      updated_at: nowIso,
       is_demo: false,
     };
     this.announcements.unshift(newAnn);
+
+    const db = supabaseAdmin || supabasePublic;
+    if (isSupabaseConfigured && db) {
+      try {
+        const { error } = await db.from("announcements").insert({
+          id: newAnn.id,
+          title: newAnn.title,
+          body: newAnn.body,
+          event_id: newAnn.event_id || null,
+          priority: newAnn.priority,
+          external_link: newAnn.external_link || null,
+          published_at: newAnn.published_at,
+          expires_at: newAnn.expires_at || null,
+          created_by: newAnn.created_by || null,
+          created_at: newAnn.created_at,
+          updated_at: newAnn.updated_at,
+        });
+        if (error) {
+          console.error("Supabase createAnnouncement error:", error);
+        }
+      } catch (err) {
+        console.error("Supabase createAnnouncement error:", err);
+      }
+    }
 
     await this.addAuditLog({
       actor_user_id: actorId ?? null,

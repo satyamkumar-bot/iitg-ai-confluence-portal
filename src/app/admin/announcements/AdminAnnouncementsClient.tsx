@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Announcement, EventItem, AnnouncementPriority } from "@/types";
 import {
@@ -24,9 +24,34 @@ export function AdminAnnouncementsClient({
 }) {
   const router = useRouter();
   const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
+  const [liveEvents, setLiveEvents] = useState<EventItem[]>(events);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const refreshEvents = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/events", { cache: "no-store" });
+      const data = await res.json();
+      if (data.success && Array.isArray(data.events)) {
+        const activeEvents = data.events.filter(
+          (e: EventItem) => !e.archived_at && e.publication_status !== "ARCHIVED"
+        );
+        setLiveEvents(activeEvents);
+      }
+    } catch (err) {
+      console.error("Failed to refresh events list for announcements:", err);
+    }
+  }, []);
+
+  useEffect(() => {
+    setAnnouncements(initialAnnouncements);
+  }, [initialAnnouncements]);
+
+  useEffect(() => {
+    setLiveEvents(events);
+    refreshEvents();
+  }, [events, refreshEvents]);
 
   // Form state
   const [title, setTitle] = useState("");
@@ -92,7 +117,10 @@ export function AdminAnnouncementsClient({
         </div>
 
         <button
-          onClick={() => setIsCreateOpen(true)}
+          onClick={() => {
+            refreshEvents();
+            setIsCreateOpen(true);
+          }}
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-iitg-navy-900 hover:bg-cyan-700 text-white text-xs font-semibold shadow-xs transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" />
@@ -205,9 +233,9 @@ export function AdminAnnouncementsClient({
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-cyan-500"
                 >
                   <option value="">Global (All Conference Participants)</option>
-                  {events.map((e) => (
+                  {liveEvents.map((e) => (
                     <option key={e.id} value={e.id}>
-                      {e.title}
+                      {e.title}{e.publication_status === "DRAFT" ? " (Draft)" : ""}
                     </option>
                   ))}
                 </select>

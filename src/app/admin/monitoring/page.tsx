@@ -13,6 +13,9 @@ import Link from "next/link";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import { DemoDataNotice } from "@/components/common/DemoDataNotice";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function AdminMonitoringPage() {
   const events = await dataStore.getEvents();
   const registrations = await dataStore.getRegistrations();
