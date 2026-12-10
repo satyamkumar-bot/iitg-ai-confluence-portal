@@ -1,11 +1,20 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { microsoftFormsWebhookSchema } from "@/lib/validation/schemas";
 import { dataStore } from "@/lib/db/store";
 
+function verifyApiKeyConstantTime(provided: string, expected: string): boolean {
+  const providedDigest = crypto.createHash("sha256").update(provided).digest();
+  const expectedDigest = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(providedDigest, expectedDigest);
+}
+
 export async function POST(req: NextRequest) {
   try {
     // 1. Authenticate the integration caller
-    const configuredSecret = process.env.POWER_AUTOMATE_INTEGRATION_KEY || "iitg_msforms_dev_secret_key_2026";
+    const configuredSecret =
+      process.env.POWER_AUTOMATE_INTEGRATION_KEY ||
+      (process.env.NODE_ENV !== "production" ? "iitg_msforms_dev_secret_key_2026" : "");
     const apiKeyHeader = req.headers.get("x-api-key");
     const authHeader = req.headers.get("authorization");
 
@@ -14,7 +23,7 @@ export async function POST(req: NextRequest) {
       providedSecret = authHeader.substring(7).trim();
     }
 
-    if (!providedSecret || providedSecret !== configuredSecret) {
+    if (!configuredSecret || !providedSecret || !verifyApiKeyConstantTime(providedSecret, configuredSecret)) {
       await dataStore.addIntegrationLog({
         integration_type: "MICROSOFT_FORMS",
         operation: "AUTHENTICATE_WEBHOOK",

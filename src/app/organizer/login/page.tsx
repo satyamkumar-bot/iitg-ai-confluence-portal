@@ -2,15 +2,24 @@
 
 import { signIn, useSession } from "next-auth/react";
 import { useState, useEffect, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { LogIn, AlertCircle, ArrowLeft } from "lucide-react";
+import { LogIn, AlertCircle, ArrowLeft, ShieldCheck } from "lucide-react";
+
+function sanitizeCallbackUrl(rawUrl: string | null): string {
+  if (!rawUrl) return "/admin";
+  const trimmed = rawUrl.trim();
+  // Prevent open redirects to external domains
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return trimmed;
+  }
+  return "/admin";
+}
 
 function OrganizerLoginForm() {
-  const { data: session } = useSession();
-  const router = useRouter();
+  const { data: session, status } = useSession();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
+  const callbackUrl = sanitizeCallbackUrl(searchParams.get("callbackUrl"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,28 +27,40 @@ function OrganizerLoginForm() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if ((session?.user as any)?.role === "ORGANIZER") {
-      router.replace(callbackUrl);
+    if (status === "authenticated" && (session?.user as any)?.role === "ORGANIZER") {
+      window.location.assign(callbackUrl);
     }
-  }, [session, router, callbackUrl]);
+  }, [status, session, callbackUrl]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg(null);
 
-    const res = await signIn("credentials", {
-      email: email.trim(),
-      password,
-      redirect: false,
-    });
+    try {
+      const res = await signIn("credentials", {
+        email: email.trim(),
+        password,
+        redirect: false,
+        callbackUrl,
+      });
 
-    if (res?.error) {
-      setErrorMsg(res.error || "Invalid organizer credentials.");
+      if (!res || res.error || !res.ok) {
+        setErrorMsg(
+          res?.error ||
+            "Unable to verify credentials. If you are on an office network, check that cookies and HTTPS requests to this portal are allowed."
+        );
+        setLoading(false);
+        return;
+      }
+
+      // Use full navigation so fresh HttpOnly session cookie is sent cleanly without Next.js Router Cache bounce
+      window.location.assign(callbackUrl);
+    } catch {
+      setErrorMsg(
+        "Network or firewall blocked the login request. Please check your office proxy/firewall settings or try a personal network."
+      );
       setLoading(false);
-    } else {
-      router.push(callbackUrl);
-      router.refresh();
     }
   };
 
@@ -66,8 +87,8 @@ function OrganizerLoginForm() {
       {/* Form */}
       <div className="p-6 sm:p-7 space-y-5">
         {errorMsg && (
-          <div className="p-3 bg-[#ff5252]/10 border border-[#ff5252]/40 rounded-xl text-xs text-[#ffb3b3] flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-[#ff6b6b] shrink-0" />
+          <div className="p-3 bg-[#ff5252]/10 border border-[#ff5252]/40 rounded-xl text-xs text-[#ffb3b3] flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-[#ff6b6b] shrink-0 mt-0.5" />
             <span>{errorMsg}</span>
           </div>
         )}
@@ -121,7 +142,10 @@ function OrganizerLoginForm() {
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Back to Event Portal</span>
           </Link>
-          <span className="font-mono text-[10px] text-[#5b688a]">DB-verified access</span>
+          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#5b688a]">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#16e0c4]" />
+            <span>Protected login</span>
+          </span>
         </div>
       </div>
     </div>
