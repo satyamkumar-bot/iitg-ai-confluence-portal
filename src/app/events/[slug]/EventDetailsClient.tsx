@@ -14,8 +14,12 @@ import {
   ExternalLink,
   CheckCircle2,
   Bell,
+  FileText,
+  Sparkles,
+  Award,
+  Download,
 } from "lucide-react";
-import { EventItem, Announcement } from "@/types";
+import { EventItem, Announcement, EventDetailsSection } from "@/types";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import { RegisterModal } from "@/components/events/RegisterModal";
 
@@ -44,6 +48,39 @@ export function EventDetailsClient({
   const isPastDeadline = deadline <= now;
   const diffHours = (deadline.getTime() - now.getTime()) / (1000 * 60 * 60);
   const isClosingSoon = !isPastDeadline && diffHours <= 72;
+
+  const detailsSection = (event.form_mapping?.details_section || null) as EventDetailsSection | null;
+  const hasDetailsSectionContent = Boolean(
+    detailsSection?.enabled &&
+      (detailsSection.themes?.trim() ||
+        detailsSection.judging_criteria?.trim() ||
+        detailsSection.details_text?.trim() ||
+        detailsSection.document_url?.trim())
+  );
+
+  const handleOpenDocument = (docUrl: string) => {
+    if (!docUrl) return;
+    if (docUrl.startsWith("data:")) {
+      try {
+        const [meta, base64Data] = docUrl.split(",");
+        const mimeMatch = meta.match(/data:([^;]+);/);
+        const mimeType = mimeMatch ? mimeMatch[1] : "application/pdf";
+        const byteChars = atob(base64Data);
+        const byteNumbers = new Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) {
+          byteNumbers[i] = byteChars.charCodeAt(i);
+        }
+        const blob = new Blob([new Uint8Array(byteNumbers)], { type: mimeType });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, "_blank", "noopener,noreferrer");
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        return;
+      } catch (err) {
+        console.error("Failed to open attached file:", err);
+      }
+    }
+    window.open(docUrl, "_blank", "noopener,noreferrer");
+  };
 
   const formattedParagraphs = (event.full_description || "")
     .split(/\r?\n\s*\r?\n/)
@@ -215,20 +252,107 @@ export function EventDetailsClient({
           {/* Main Tab Content */}
           <div className={`${relatedAnnouncements.length > 0 ? "lg:col-span-2" : "lg:col-span-3"} space-y-6`}>
             {activeTab === "overview" && (
-              <div className="bg-[#0e1526] p-6 sm:p-8 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-6">
-                <div>
-                  <h3 className="font-display text-lg font-bold text-white mb-3">
-                    Event Description
-                  </h3>
-                  <div className="space-y-3 text-xs sm:text-sm text-[#b9c4e0] leading-relaxed">
-                    {formattedParagraphs.map((paragraph, idx) => (
-                      <p key={idx} className="whitespace-pre-line break-words">
-                        {paragraph}
-                      </p>
-                    ))}
+              <>
+                <div className="bg-[#0e1526] p-6 sm:p-8 rounded-2xl border border-[rgba(140,170,230,0.16)] shadow-lg space-y-6">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-white mb-3">
+                      Event Description
+                    </h3>
+                    <div className="space-y-3 text-xs sm:text-sm text-[#b9c4e0] leading-relaxed">
+                      {formattedParagraphs.map((paragraph, idx) => (
+                        <p key={idx} className="whitespace-pre-line break-words">
+                          {paragraph}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+
+                {hasDetailsSectionContent && detailsSection && (
+                  <div className="bg-gradient-to-br from-[#131c33]/85 to-[#080e1c]/90 p-6 sm:p-8 rounded-2xl border border-[#16e0c4]/30 shadow-lg space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[rgba(140,170,230,0.14)] pb-4">
+                      <h3 className="font-display text-lg font-bold text-white flex items-center gap-2">
+                        <Sparkles className="w-5 h-5 text-[#16e0c4] shrink-0" />
+                        <span>{detailsSection.section_title || "Event Details, Themes & Judging Criteria"}</span>
+                      </h3>
+                    </div>
+
+                    {detailsSection.themes?.trim() && (
+                      <div className="space-y-2">
+                        <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-[#16e0c4]">
+                          Event Themes &amp; Tracks
+                        </h4>
+                        <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line break-words">
+                          {detailsSection.themes}
+                        </div>
+                      </div>
+                    )}
+
+                    {detailsSection.judging_criteria?.trim() && (
+                      <div className="space-y-2">
+                        <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-[#3aa0ff] flex items-center gap-1.5">
+                          <Award className="w-3.5 h-3.5" />
+                          <span>Judging &amp; Evaluation Criteria</span>
+                        </h4>
+                        <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line break-words">
+                          {detailsSection.judging_criteria}
+                        </div>
+                      </div>
+                    )}
+
+                    {detailsSection.details_text?.trim() && (
+                      <div className="space-y-2">
+                        <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-[#8b6cff]">
+                          Additional Event Details
+                        </h4>
+                        <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line break-words">
+                          {detailsSection.details_text}
+                        </div>
+                      </div>
+                    )}
+
+                    {detailsSection.document_url?.trim() && (
+                      <div className="p-4 rounded-xl bg-[#060a14]/90 border border-[#16e0c4]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-[#16e0c4]/15 border border-[#16e0c4]/30 text-[#16e0c4] flex items-center justify-center shrink-0">
+                            <FileText className="w-5 h-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-mono text-[10px] uppercase tracking-wider text-[#16e0c4]">
+                              Attached Event Document
+                            </div>
+                            <div className="text-xs sm:text-sm font-semibold text-white truncate">
+                              {detailsSection.document_name || "Event Guidelines & Brochure"}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDocument(detailsSection.document_url!)}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full iitg-grad-bg text-[#04101f] font-mono text-[11px] uppercase tracking-wider font-bold shadow-md hover:-translate-y-0.5 transition-all"
+                          >
+                            <span>{detailsSection.document_button_label || "Open Document"}</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+
+                          {detailsSection.document_url.startsWith("data:") && (
+                            <a
+                              href={detailsSection.document_url}
+                              download={detailsSection.document_name || "event-document"}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[rgba(140,170,230,0.28)] bg-[#131c33] hover:border-[#16e0c4] text-[#e9eefc] font-mono text-[11px] uppercase tracking-wider transition-colors"
+                            >
+                              <Download className="w-3.5 h-3.5 text-[#16e0c4]" />
+                              <span>Download</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
             )}
 
             {activeTab === "rules" && (
@@ -237,7 +361,7 @@ export function EventDetailsClient({
                   <h3 className="font-display text-base font-bold text-white mb-2">
                     Eligibility Criteria
                   </h3>
-                  <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs text-[#b9c4e0] leading-relaxed">
+                  <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line break-words">
                     {event.eligibility}
                   </div>
                 </div>
@@ -247,7 +371,7 @@ export function EventDetailsClient({
                     <h3 className="font-display text-base font-bold text-white mb-2">
                       Prerequisites &amp; Recommended Background
                     </h3>
-                    <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs text-[#b9c4e0] leading-relaxed">
+                    <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line break-words">
                       {event.prerequisites}
                     </div>
                   </div>
@@ -258,7 +382,7 @@ export function EventDetailsClient({
                     <h3 className="font-display text-base font-bold text-white mb-2">
                       Selection &amp; Evaluation Criteria
                     </h3>
-                    <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs text-[#b9c4e0] leading-relaxed">
+                    <div className="p-4 bg-[#080e1c] border border-[rgba(140,170,230,0.14)] rounded-xl text-xs sm:text-sm text-[#b9c4e0] leading-relaxed whitespace-pre-line break-words">
                       {event.selection_criteria}
                     </div>
                   </div>

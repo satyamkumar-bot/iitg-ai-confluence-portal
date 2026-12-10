@@ -52,6 +52,17 @@ export interface EventFAQ {
   answer: string;
 }
 
+export interface EventDetailsSection {
+  enabled: boolean;
+  section_title?: string;
+  details_text?: string;
+  themes?: string;
+  judging_criteria?: string;
+  document_url?: string;
+  document_name?: string;
+  document_button_label?: string;
+}
+
 export interface EventItem {
   id: string;
   slug: string;
@@ -81,7 +92,7 @@ export interface EventItem {
   faq: EventFAQ[];
   microsoft_forms_url?: string | null;
   form_integration_type: string;
-  form_mapping?: Record<string, string>;
+  form_mapping?: Record<string, any>;
   publication_status: PublicationStatus;
   created_by?: string | null;
   created_at: string;

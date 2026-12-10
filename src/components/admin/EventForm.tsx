@@ -15,6 +15,7 @@ import {
   Sparkles,
   Upload,
   Image as ImageIcon,
+  FileText,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -66,6 +67,53 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
   const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>(
     Array.isArray(initialEvent?.faq) ? initialEvent.faq : []
   );
+
+  // Optional Details / Themes / Judging Criteria / Attached Document Section
+  const initialDetailsSection = initialEvent?.form_mapping?.details_section;
+  const [detailsSectionEnabled, setDetailsSectionEnabled] = useState<boolean>(
+    Boolean(initialDetailsSection?.enabled)
+  );
+  const [detailsSectionTitle, setDetailsSectionTitle] = useState<string>(
+    initialDetailsSection?.section_title || "Event Details, Themes & Judging Criteria"
+  );
+  const [detailsThemes, setDetailsThemes] = useState<string>(
+    initialDetailsSection?.themes || ""
+  );
+  const [detailsJudgingCriteria, setDetailsJudgingCriteria] = useState<string>(
+    initialDetailsSection?.judging_criteria || initialEvent?.selection_criteria || ""
+  );
+  const [detailsText, setDetailsText] = useState<string>(
+    initialDetailsSection?.details_text || ""
+  );
+  const [detailsDocUrl, setDetailsDocUrl] = useState<string>(
+    initialDetailsSection?.document_url || ""
+  );
+  const [detailsDocName, setDetailsDocName] = useState<string>(
+    initialDetailsSection?.document_name || ""
+  );
+  const [detailsDocBtnLabel, setDetailsDocBtnLabel] = useState<string>(
+    initialDetailsSection?.document_button_label || "Open Event Document"
+  );
+
+  const handleDocumentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Keep under ~2.5 MB to avoid exceeding serverless 4.5 MB JSON payload limits
+    if (file.size > 2.5 * 1024 * 1024) {
+      setErrorMsg("Attached document exceeds 2.5MB. For larger PDFs/files, please paste a Google Drive or OneDrive link instead.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => setErrorMsg("Failed to read document file.");
+    reader.onload = (ev) => {
+      setErrorMsg(null);
+      setDetailsDocUrl(ev.target?.result as string);
+      setDetailsDocName(file.name);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleTitleChange = (val: string) => {
     setTitle(val);
@@ -161,7 +209,9 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
       rules,
       agenda,
       prerequisites: prerequisites || null,
-      selection_criteria: selectionCriteria || null,
+      selection_criteria: detailsSectionEnabled
+        ? (detailsJudgingCriteria || selectionCriteria || null)
+        : (selectionCriteria || null),
       prizes,
       certificate_information: certificateInfo || null,
       coordinator_information: coordinators,
@@ -169,6 +219,19 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
         .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
         .filter((f) => f.question.length > 0 && f.answer.length > 0),
       microsoft_forms_url: msFormsUrl || null,
+      form_mapping: {
+        ...(initialEvent?.form_mapping || {}),
+        details_section: {
+          enabled: detailsSectionEnabled,
+          section_title: detailsSectionTitle.trim() || "Event Details, Themes & Judging Criteria",
+          themes: detailsThemes,
+          judging_criteria: detailsJudgingCriteria,
+          details_text: detailsText,
+          document_url: detailsDocUrl.trim(),
+          document_name: detailsDocName.trim(),
+          document_button_label: detailsDocBtnLabel.trim() || "Open Event Document",
+        },
+      },
       publication_status: publicationStatus,
     };
 
@@ -482,10 +545,10 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
             <label className="font-semibold text-slate-700">Eligibility Criteria *</label>
             <textarea
               required
-              rows={2}
+              rows={5}
               value={eligibility}
               onChange={(e) => setEligibility(e.target.value)}
-              placeholder="Who is eligible? (UG/PG/PhD students, branches, institutions)..."
+              placeholder="Who is eligible? (UG/PG/PhD students, team size, requirements — line breaks and spacing are preserved)..."
               className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
             />
           </div>
@@ -682,6 +745,148 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+      </div>
+
+      {/* Optional Event Details, Themes, Judging Criteria & Document Section */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">
+              Event Details, Themes, Judging Criteria &amp; Document (Optional)
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              Toggle this ON to display a dedicated section for event themes, judging criteria, extra details, and an attached rulebook/brochure document.
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2.5 cursor-pointer select-none shrink-0">
+            <input
+              type="checkbox"
+              checked={detailsSectionEnabled}
+              onChange={(e) => setDetailsSectionEnabled(e.target.checked)}
+              className="sr-only peer"
+            />
+            <div className="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-cyan-600" />
+            <span className="text-xs font-bold text-slate-700">
+              {detailsSectionEnabled ? "Enabled (ON)" : "Disabled (OFF)"}
+            </span>
+          </label>
+        </div>
+
+        {detailsSectionEnabled && (
+          <div className="space-y-4 text-xs pt-1">
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700">Section Heading</label>
+              <input
+                type="text"
+                value={detailsSectionTitle}
+                onChange={(e) => setDetailsSectionTitle(e.target.value)}
+                placeholder="e.g. Event Details, Themes & Judging Criteria"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700">Event Themes / Tracks</label>
+              <textarea
+                rows={4}
+                value={detailsThemes}
+                onChange={(e) => setDetailsThemes(e.target.value)}
+                placeholder="List event themes or tracks (exact spacing and line breaks are preserved)..."
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700">Judging &amp; Evaluation Criteria</label>
+              <textarea
+                rows={4}
+                value={detailsJudgingCriteria}
+                onChange={(e) => setDetailsJudgingCriteria(e.target.value)}
+                placeholder="Mention scoring rubric, innovation weightage, presentation criteria..."
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="font-semibold text-slate-700">Additional Event Details / Guidelines</label>
+              <textarea
+                rows={4}
+                value={detailsText}
+                onChange={(e) => setDetailsText(e.target.value)}
+                placeholder="Any detailed instructions, submission format, or stage breakdown..."
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
+              />
+            </div>
+
+            {/* Attached Document (Upload PDF/Doc OR External Drive Link) */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                <FileText className="w-4 h-4 text-cyan-600" />
+                <span>Attach Event Document / Rulebook / Brochure</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-700">Document Link (Drive / PDF URL)</label>
+                  <input
+                    type="text"
+                    value={detailsDocUrl.startsWith("data:") ? "" : detailsDocUrl}
+                    onChange={(e) => {
+                      setDetailsDocUrl(e.target.value);
+                      if (!detailsDocName) setDetailsDocName("Event Document");
+                    }}
+                    placeholder="https://drive.google.com/... or https://.../rulebook.pdf"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white focus:ring-2 focus:ring-cyan-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-700">Button Label</label>
+                  <input
+                    type="text"
+                    value={detailsDocBtnLabel}
+                    onChange={(e) => setDetailsDocBtnLabel(e.target.value)}
+                    placeholder="Open Event Document"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-cyan-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-cyan-50 hover:border-cyan-400 text-xs font-semibold text-slate-700 cursor-pointer transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-cyan-600" />
+                  <span>Or Upload Document (PDF / DOC, max 2.5MB)</span>
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx,.txt,application/pdf"
+                    onChange={handleDocumentFileChange}
+                    className="hidden"
+                  />
+                </label>
+
+                {detailsDocUrl && (
+                  <div className="flex items-center gap-2 bg-cyan-50 border border-cyan-200 text-cyan-900 px-3 py-1.5 rounded-lg text-xs">
+                    <FileText className="w-3.5 h-3.5 text-cyan-700 shrink-0" />
+                    <span className="font-medium truncate max-w-[220px]">
+                      {detailsDocName || (detailsDocUrl.startsWith("data:") ? "Uploaded Document" : "External Document Link")}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDetailsDocUrl("");
+                        setDetailsDocName("");
+                      }}
+                      className="text-rose-600 hover:text-rose-800 font-bold ml-1"
+                      title="Remove document"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>

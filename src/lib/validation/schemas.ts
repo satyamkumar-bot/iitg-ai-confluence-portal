@@ -135,6 +135,7 @@ export const eventSchema = z.object({
     .optional()
     .or(z.literal(""))
     .nullable(),
+  form_mapping: z.record(z.any()).optional(),
   publication_status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),
   archived_at: z.string().datetime().nullable().optional(),
 });
