@@ -16,6 +16,7 @@ import {
   Upload,
   Image as ImageIcon,
   FileText,
+  MessageCircle,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -102,6 +103,18 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
   );
   const [showDocument, setShowDocument] = useState<boolean>(
     initialDetailsSection?.show_document !== undefined ? Boolean(initialDetailsSection.show_document) : true
+  );
+
+  // Optional WhatsApp Group Invite Toggle & Link
+  const initialWhatsappGroup = initialEvent?.form_mapping?.whatsapp_group;
+  const [whatsappEnabled, setWhatsappEnabled] = useState<boolean>(
+    Boolean(initialWhatsappGroup?.enabled)
+  );
+  const [whatsappUrl, setWhatsappUrl] = useState<string>(
+    initialWhatsappGroup?.url || ""
+  );
+  const [whatsappLabel, setWhatsappLabel] = useState<string>(
+    initialWhatsappGroup?.label || "Join WhatsApp Group"
   );
 
   const handleDocumentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -197,6 +210,22 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
     setLoading(true);
     setErrorMsg(null);
 
+    const trimmedWhatsappUrl = whatsappUrl.trim();
+    if (whatsappEnabled) {
+      let validWhatsapp = false;
+      try {
+        const parsed = new URL(trimmedWhatsappUrl);
+        validWhatsapp = parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        validWhatsapp = false;
+      }
+      if (!validWhatsapp) {
+        setErrorMsg("Please enter a valid WhatsApp group invite URL (https://chat.whatsapp.com/...) or turn OFF the WhatsApp Group toggle.");
+        setLoading(false);
+        return;
+      }
+    }
+
     const defaultOpenAt = initialEvent?.registration_open_at
       ? new Date(initialEvent.registration_open_at).toISOString()
       : new Date().toISOString();
@@ -251,6 +280,11 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
           document_url: detailsDocUrl.trim(),
           document_name: detailsDocName.trim(),
           document_button_label: detailsDocBtnLabel.trim() || "Open Event Document",
+        },
+        whatsapp_group: {
+          enabled: whatsappEnabled,
+          url: trimmedWhatsappUrl,
+          label: whatsappLabel.trim() || "Join WhatsApp Group",
         },
       },
       publication_status: publicationStatus,
@@ -526,6 +560,62 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
             <p className="text-[11px] text-slate-500">
               Students submit their responses in this Microsoft Form. Responses synchronize automatically to their accounts.
             </p>
+          </div>
+
+          {/* Optional WhatsApp Group Link Toggle */}
+          <div className="sm:col-span-2 p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <span>WhatsApp Group Link (Optional)</span>
+                </div>
+                <p className="text-[11px] text-slate-600 mt-0.5">
+                  Toggle ON to display a &ldquo;Join WhatsApp Group&rdquo; button to participants on the event page and registration modal.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none shrink-0">
+                <input
+                  type="checkbox"
+                  checked={whatsappEnabled}
+                  onChange={(e) => setWhatsappEnabled(e.target.checked)}
+                  className="sr-only peer"
+                />
+                <div className="w-11 h-6 bg-slate-300 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all relative peer-checked:bg-emerald-600" />
+                <span className="text-[11px] font-bold text-slate-700">
+                  {whatsappEnabled ? "Show (ON)" : "Hide (OFF)"}
+                </span>
+              </label>
+            </div>
+
+            {whatsappEnabled ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-700">WhatsApp Group Invite Link *</label>
+                  <input
+                    type="url"
+                    value={whatsappUrl}
+                    onChange={(e) => setWhatsappUrl(e.target.value)}
+                    placeholder="https://chat.whatsapp.com/..."
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono bg-white focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-semibold text-slate-700">Button Label</label>
+                  <input
+                    type="text"
+                    value={whatsappLabel}
+                    onChange={(e) => setWhatsappLabel(e.target.value)}
+                    placeholder="Join WhatsApp Group"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+            ) : (
+              <p className="text-[11px] text-slate-500 italic">
+                Hidden on event page (toggle ON if this event requires participants to join a WhatsApp group).
+              </p>
+            )}
           </div>
 
           <div className="space-y-1">

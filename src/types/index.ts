@@ -67,6 +67,12 @@ export interface EventDetailsSection {
   show_document?: boolean;
 }
 
+export interface EventWhatsAppGroupConfig {
+  enabled: boolean;
+  url?: string;
+  label?: string;
+}
+
 export interface EventItem {
   id: string;
   slug: string;

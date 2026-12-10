@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { X, ExternalLink, ShieldCheck, AlertCircle, FileText } from "lucide-react";
+import { X, ExternalLink, ShieldCheck, AlertCircle, FileText, MessageCircle } from "lucide-react";
 import { EventItem } from "@/types";
+import { getWhatsAppGroupConfig } from "@/lib/utils";
 
 interface RegisterModalProps {
   event: EventItem;
@@ -19,6 +20,7 @@ export function RegisterModal({ event, isOpen, onClose }: RegisterModalProps) {
   const deadline = new Date(event.registration_close_at);
   const isPastDeadline = deadline <= now;
   const hasFormUrl = Boolean(event.microsoft_forms_url && event.microsoft_forms_url.startsWith("http"));
+  const whatsappGroup = getWhatsAppGroupConfig(event.form_mapping);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#03060c]/85 backdrop-blur-sm">
@@ -127,6 +129,29 @@ export function RegisterModal({ event, isOpen, onClose }: RegisterModalProps) {
                   </div>
                 )}
               </div>
+
+              {whatsappGroup && (
+                <div className="border border-emerald-400/35 rounded-xl p-4 bg-emerald-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-start gap-2.5">
+                    <MessageCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="text-xs">
+                      <div className="font-semibold text-white">Official Participant WhatsApp Group</div>
+                      <p className="text-[11px] text-[#b9c4e0] mt-0.5">
+                        Join the event WhatsApp group for coordination updates and quick announcements.
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={whatsappGroup.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#04101f] font-mono uppercase tracking-wider font-bold text-[11px] transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>{whatsappGroup.label}</span>
+                  </a>
+                </div>
+              )}
             </>
           )}
         </div>

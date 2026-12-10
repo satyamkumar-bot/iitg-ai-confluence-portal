@@ -17,9 +17,10 @@ import {
   Sparkles,
   Award,
   Download,
+  MessageCircle,
 } from "lucide-react";
 import { EventItem, Announcement, EventDetailsSection } from "@/types";
-import { formatDate, formatDateTime } from "@/lib/utils";
+import { formatDate, formatDateTime, getWhatsAppGroupConfig } from "@/lib/utils";
 import { RegisterModal } from "@/components/events/RegisterModal";
 
 export function EventDetailsClient({
@@ -49,6 +50,7 @@ export function EventDetailsClient({
   const isClosingSoon = !isPastDeadline && diffHours <= 72;
 
   const detailsSection = (event.form_mapping?.details_section || null) as EventDetailsSection | null;
+  const whatsappGroup = getWhatsAppGroupConfig(event.form_mapping);
   const showThemesBlock = Boolean(detailsSection?.show_themes !== false && detailsSection?.themes?.trim());
   const showJudgingBlock = Boolean(
     detailsSection?.show_judging_criteria !== false && detailsSection?.judging_criteria?.trim()
@@ -172,6 +174,18 @@ export function EventDetailsClient({
                   <span className="font-semibold text-[#e9eefc]">Deadline:</span>{" "}
                   {formatDateTime(event.registration_close_at)}
                 </div>
+
+                {whatsappGroup && (
+                  <a
+                    href={whatsappGroup.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2.5 px-5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 font-mono uppercase tracking-wider font-bold text-[11px] transition-all flex items-center justify-center gap-2"
+                  >
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <span>{whatsappGroup.label}</span>
+                  </a>
+                )}
               </div>
             </div>
 

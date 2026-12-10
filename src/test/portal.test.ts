@@ -11,6 +11,7 @@ import {
   sanitizeCsvCell,
   objectsToCsv,
   getRegistrationStatusBadge,
+  getWhatsAppGroupConfig,
 } from "@/lib/utils";
 
 const TEST_USERS: User[] = [
@@ -600,5 +601,30 @@ describe("IIT Guwahati AI Confluence Registration Portal - Core Workflows", () =
       registration_close_at: "2026-12-23T12:59:00+00:00",
     });
     expect(result.success).toBe(true);
+  });
+
+  // Test 22: Optional WhatsApp group config helper respects toggle & safe URLs
+  it("Test 22: getWhatsAppGroupConfig validates enabled toggle and https URLs", () => {
+    expect(
+      getWhatsAppGroupConfig({
+        whatsapp_group: { enabled: true, url: "https://chat.whatsapp.com/Abc123", label: "Join Group" },
+      })
+    ).toEqual({
+      enabled: true,
+      url: "https://chat.whatsapp.com/Abc123",
+      label: "Join Group",
+    });
+
+    expect(
+      getWhatsAppGroupConfig({
+        whatsapp_group: { enabled: false, url: "https://chat.whatsapp.com/Abc123" },
+      })
+    ).toBeNull();
+
+    expect(
+      getWhatsAppGroupConfig({
+        whatsapp_group: { enabled: true, url: "javascript:alert(1)" },
+      })
+    ).toBeNull();
   });
 });

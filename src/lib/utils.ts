@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { RegistrationStatus, SyncStatus } from "@/types";
+import { RegistrationStatus, SyncStatus, EventWhatsAppGroupConfig } from "@/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -170,4 +170,32 @@ export function getSyncStatusBadge(status: SyncStatus): {
         badgeClass: "bg-slate-50 text-slate-600 border-slate-200",
       };
   }
+}
+
+/**
+ * Extract a safe, validated WhatsApp Group config from event.form_mapping
+ */
+export function getWhatsAppGroupConfig(
+  formMapping?: Record<string, any> | null
+): { enabled: true; url: string; label: string } | null {
+  const raw = formMapping?.whatsapp_group as EventWhatsAppGroupConfig | undefined;
+  if (!raw?.enabled || typeof raw?.url !== "string") return null;
+
+  const trimmedUrl = raw.url.trim();
+  if (!trimmedUrl) return null;
+
+  try {
+    const parsed = new URL(trimmedUrl);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+
+  return {
+    enabled: true,
+    url: trimmedUrl,
+    label: typeof raw.label === "string" && raw.label.trim() ? raw.label.trim() : "Join WhatsApp Group",
+  };
 }
