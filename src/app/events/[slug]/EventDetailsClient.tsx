@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Calendar,
   MapPin,
   Users,
   Clock,
@@ -177,16 +176,7 @@ export function EventDetailsClient({
             </div>
 
             {/* Event Key Highlights Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-1 text-xs">
-              <div className="p-4 rounded-2xl bg-[#080e1c]/80 border border-[rgba(140,170,230,0.14)] space-y-1">
-                <span className="font-mono text-[#8391b4] font-semibold uppercase text-[10px] tracking-wider flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#16e0c4]" /> Event Date
-                </span>
-                <div className="font-display font-bold text-white">
-                  {formatDate(event.event_start_at || event.registration_open_at)}
-                </div>
-              </div>
-
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-1 text-xs">
               <div className="p-4 rounded-2xl bg-[#080e1c]/80 border border-[rgba(140,170,230,0.14)] space-y-1">
                 <span className="font-mono text-[#8391b4] font-semibold uppercase text-[10px] tracking-wider flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-[#3aa0ff]" /> Venue &amp; Mode

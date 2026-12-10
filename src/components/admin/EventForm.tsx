@@ -39,11 +39,6 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
   const [timezone, setTimezone] = useState(initialEvent?.timezone || "Asia/Kolkata");
   const [venue, setVenue] = useState(initialEvent?.venue || "Auditorium, IIT Guwahati");
   const [participationMode, setParticipationMode] = useState<any>(initialEvent?.participation_mode || "IN_PERSON");
-  const [regOpenAt, setRegOpenAt] = useState(
-    initialEvent?.registration_open_at
-      ? new Date(initialEvent.registration_open_at).toISOString().slice(0, 16)
-      : new Date().toISOString().slice(0, 16)
-  );
   const [regCloseAt, setRegCloseAt] = useState(
     initialEvent?.registration_close_at
       ? new Date(initialEvent.registration_close_at).toISOString().slice(0, 16)
@@ -202,6 +197,8 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
     setLoading(true);
     setErrorMsg(null);
 
+    const defaultOpenAt = initialEvent?.registration_open_at || new Date().toISOString();
+
     const payload = {
       title,
       slug,
@@ -209,12 +206,12 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
       short_description: shortDescription,
       full_description: fullDescription,
       banner_url: bannerUrl || undefined,
-      event_start_at: new Date(regOpenAt).toISOString(),
+      event_start_at: initialEvent?.event_start_at || defaultOpenAt,
       event_end_at: new Date(regCloseAt).toISOString(),
       timezone,
       venue,
       participation_mode: participationMode,
-      registration_open_at: new Date(regOpenAt).toISOString(),
+      registration_open_at: defaultOpenAt,
       registration_close_at: new Date(regCloseAt).toISOString(),
       eligibility,
       participation_type: participationType,
@@ -464,17 +461,6 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="space-y-1">
-            <label className="font-semibold text-slate-700">Registration Opens At *</label>
-            <input
-              type="datetime-local"
-              required
-              value={regOpenAt}
-              onChange={(e) => setRegOpenAt(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
-            />
-          </div>
-
           <div className="space-y-1">
             <label className="font-semibold text-slate-700">Registration Closes At (Deadline) *</label>
             <input

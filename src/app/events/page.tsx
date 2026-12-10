@@ -19,7 +19,7 @@ export default function BrowseEventsPage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL"); // ALL, OPEN, CLOSING_SOON, CLOSED
-  const [sortBy, setSortBy] = useState<"date" | "deadline" | "title">("date");
+  const [sortBy, setSortBy] = useState<"deadline" | "title">("deadline");
 
   useEffect(() => {
     async function loadEvents() {
@@ -89,12 +89,7 @@ export default function BrowseEventsPage() {
         return matchesSearch && matchesCategory && matchesStatus;
       })
       .sort((a, b) => {
-        if (sortBy === "date") {
-          return (
-            new Date(a.event_start_at || a.registration_open_at).getTime() -
-            new Date(b.event_start_at || b.registration_open_at).getTime()
-          );
-        } else if (sortBy === "deadline") {
+        if (sortBy === "deadline") {
           return new Date(a.registration_close_at).getTime() - new Date(b.registration_close_at).getTime();
         } else {
           return a.title.localeCompare(b.title);
@@ -215,7 +210,6 @@ export default function BrowseEventsPage() {
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="px-3 py-2.5 text-xs rounded-xl border border-[rgba(140,170,230,0.22)] bg-[#080e1c] text-[#e9eefc] focus:outline-hidden focus:border-[#16e0c4]"
               >
-                <option value="date">Event Date (Earliest)</option>
                 <option value="deadline">Registration Deadline</option>
                 <option value="title">Event Title (A-Z)</option>
               </select>

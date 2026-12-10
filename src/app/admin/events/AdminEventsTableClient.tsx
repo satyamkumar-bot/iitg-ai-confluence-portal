@@ -175,7 +175,6 @@ export function AdminEventsTableClient({
           <thead className="bg-slate-50 text-slate-500 uppercase tracking-wider font-semibold border-b border-slate-200">
             <tr>
               <th className="py-3 px-4">Event Title & Track</th>
-              <th className="py-3 px-3">Start Date</th>
               <th className="py-3 px-3">Deadline</th>
               <th className="py-3 px-3">Publication</th>
               <th className="py-3 px-3">MS Forms Link</th>
@@ -185,7 +184,7 @@ export function AdminEventsTableClient({
           <tbody className="divide-y divide-slate-100">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-slate-400">
+                <td colSpan={5} className="py-8 text-center text-slate-400">
                   No conference events match your filter.
                 </td>
               </tr>
@@ -205,9 +204,6 @@ export function AdminEventsTableClient({
                         </span>
                         <span className="text-[10px] text-slate-400 font-mono">/{evt.slug}</span>
                       </div>
-                    </td>
-                    <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
-                      {formatDate(evt.event_start_at || evt.registration_open_at)}
                     </td>
                     <td className="py-3 px-3 text-slate-600 whitespace-nowrap">
                       {formatDate(evt.registration_close_at)}

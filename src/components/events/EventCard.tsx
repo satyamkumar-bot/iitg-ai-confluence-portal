@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, MapPin, Users, Clock, AlertTriangle, ArrowRight } from "lucide-react";
+import { MapPin, Users, Clock, AlertTriangle, ArrowRight } from "lucide-react";
 import { EventItem } from "@/types";
 import { formatDate } from "@/lib/utils";
 
@@ -61,10 +61,6 @@ export function EventCard({ event }: { event: EventItem }) {
           </p>
 
           <div className="space-y-2 text-xs text-[#b9c4e0] pt-3 border-t border-[rgba(140,170,230,0.14)]">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-3.5 h-3.5 text-[#16e0c4] shrink-0" />
-              <span>{formatDate(event.event_start_at || event.registration_open_at)}</span>
-            </div>
             <div className="flex items-center gap-2">
               <MapPin className="w-3.5 h-3.5 text-[#3aa0ff] shrink-0" />
               <span className="truncate">{event.venue}</span>
