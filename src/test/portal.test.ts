@@ -592,4 +592,13 @@ describe("IIT Guwahati AI Confluence Registration Portal - Core Workflows", () =
     expect(metrics.totalResponses).toBeGreaterThanOrEqual(4);
     expect(metrics.eventStats.length).toBe(metrics.totalEvents);
   });
+
+  // Test 21: Partial event update accepts Supabase ISO timestamps with timezone offsets
+  it("Test 21: eventSchema.partial() accepts ISO timestamps with +00:00 offsets", () => {
+    const result = eventSchema.partial().safeParse({
+      registration_open_at: "2026-12-07T21:54:00+00:00",
+      registration_close_at: "2026-12-23T12:59:00+00:00",
+    });
+    expect(result.success).toBe(true);
+  });
 });
