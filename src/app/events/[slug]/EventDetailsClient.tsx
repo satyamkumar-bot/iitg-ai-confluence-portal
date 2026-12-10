@@ -50,12 +50,19 @@ export function EventDetailsClient({
   const isClosingSoon = !isPastDeadline && diffHours <= 72;
 
   const detailsSection = (event.form_mapping?.details_section || null) as EventDetailsSection | null;
+  const showThemesBlock = Boolean(detailsSection?.show_themes !== false && detailsSection?.themes?.trim());
+  const showJudgingBlock = Boolean(
+    detailsSection?.show_judging_criteria !== false && detailsSection?.judging_criteria?.trim()
+  );
+  const showDetailsTextBlock = Boolean(
+    detailsSection?.show_details_text !== false && detailsSection?.details_text?.trim()
+  );
+  const showDocumentBlock = Boolean(
+    detailsSection?.show_document !== false && detailsSection?.document_url?.trim()
+  );
   const hasDetailsSectionContent = Boolean(
     detailsSection?.enabled &&
-      (detailsSection.themes?.trim() ||
-        detailsSection.judging_criteria?.trim() ||
-        detailsSection.details_text?.trim() ||
-        detailsSection.document_url?.trim())
+      (showThemesBlock || showJudgingBlock || showDetailsTextBlock || showDocumentBlock)
   );
 
   const handleOpenDocument = (docUrl: string) => {
@@ -277,7 +284,7 @@ export function EventDetailsClient({
                       </h3>
                     </div>
 
-                    {detailsSection.themes?.trim() && (
+                    {showThemesBlock && detailsSection?.themes && (
                       <div className="space-y-2">
                         <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-[#16e0c4]">
                           Event Themes &amp; Tracks
@@ -288,7 +295,7 @@ export function EventDetailsClient({
                       </div>
                     )}
 
-                    {detailsSection.judging_criteria?.trim() && (
+                    {showJudgingBlock && detailsSection?.judging_criteria && (
                       <div className="space-y-2">
                         <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-[#3aa0ff] flex items-center gap-1.5">
                           <Award className="w-3.5 h-3.5" />
@@ -300,7 +307,7 @@ export function EventDetailsClient({
                       </div>
                     )}
 
-                    {detailsSection.details_text?.trim() && (
+                    {showDetailsTextBlock && detailsSection?.details_text && (
                       <div className="space-y-2">
                         <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-[#8b6cff]">
                           Additional Event Details
@@ -311,7 +318,7 @@ export function EventDetailsClient({
                       </div>
                     )}
 
-                    {detailsSection.document_url?.trim() && (
+                    {showDocumentBlock && detailsSection?.document_url && (
                       <div className="p-4 rounded-xl bg-[#060a14]/90 border border-[#16e0c4]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-10 h-10 rounded-xl bg-[#16e0c4]/15 border border-[#16e0c4]/30 text-[#16e0c4] flex items-center justify-center shrink-0">

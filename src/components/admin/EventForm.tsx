@@ -94,6 +94,20 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
   const [detailsDocBtnLabel, setDetailsDocBtnLabel] = useState<string>(
     initialDetailsSection?.document_button_label || "Open Event Document"
   );
+  const [showThemes, setShowThemes] = useState<boolean>(
+    initialDetailsSection?.show_themes !== undefined ? Boolean(initialDetailsSection.show_themes) : true
+  );
+  const [showJudgingCriteria, setShowJudgingCriteria] = useState<boolean>(
+    initialDetailsSection?.show_judging_criteria !== undefined
+      ? Boolean(initialDetailsSection.show_judging_criteria)
+      : true
+  );
+  const [showDetailsText, setShowDetailsText] = useState<boolean>(
+    initialDetailsSection?.show_details_text !== undefined ? Boolean(initialDetailsSection.show_details_text) : true
+  );
+  const [showDocument, setShowDocument] = useState<boolean>(
+    initialDetailsSection?.show_document !== undefined ? Boolean(initialDetailsSection.show_document) : true
+  );
 
   const handleDocumentFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -209,9 +223,10 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
       rules,
       agenda,
       prerequisites: prerequisites || null,
-      selection_criteria: detailsSectionEnabled
-        ? (detailsJudgingCriteria || selectionCriteria || null)
-        : (selectionCriteria || null),
+      selection_criteria:
+        detailsSectionEnabled && showJudgingCriteria
+          ? detailsJudgingCriteria || selectionCriteria || null
+          : null,
       prizes,
       certificate_information: certificateInfo || null,
       coordinator_information: coordinators,
@@ -224,9 +239,13 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
         details_section: {
           enabled: detailsSectionEnabled,
           section_title: detailsSectionTitle.trim() || "Event Details, Themes & Judging Criteria",
+          show_themes: showThemes,
           themes: detailsThemes,
+          show_judging_criteria: showJudgingCriteria,
           judging_criteria: detailsJudgingCriteria,
+          show_details_text: showDetailsText,
           details_text: detailsText,
+          show_document: showDocument,
           document_url: detailsDocUrl.trim(),
           document_name: detailsDocName.trim(),
           document_button_label: detailsDocBtnLabel.trim() || "Open Event Document",
@@ -787,45 +806,126 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-700">Event Themes / Tracks</label>
-              <textarea
-                rows={4}
-                value={detailsThemes}
-                onChange={(e) => setDetailsThemes(e.target.value)}
-                placeholder="List event themes or tracks (exact spacing and line breaks are preserved)..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
-              />
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="font-semibold text-slate-800">Event Themes / Tracks</label>
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showThemes}
+                    onChange={(e) => setShowThemes(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-cyan-600" />
+                  <span className="text-[11px] font-bold text-slate-600">
+                    {showThemes ? "Show" : "Hide"}
+                  </span>
+                </label>
+              </div>
+              {showThemes ? (
+                <textarea
+                  rows={4}
+                  value={detailsThemes}
+                  onChange={(e) => setDetailsThemes(e.target.value)}
+                  placeholder="List event themes or tracks (exact spacing and line breaks are preserved)..."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-cyan-500"
+                />
+              ) : (
+                <p className="text-[11px] text-slate-400 italic">
+                  Hidden on event page (toggle Show to edit or display).
+                </p>
+              )}
             </div>
 
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-700">Judging &amp; Evaluation Criteria</label>
-              <textarea
-                rows={4}
-                value={detailsJudgingCriteria}
-                onChange={(e) => setDetailsJudgingCriteria(e.target.value)}
-                placeholder="Mention scoring rubric, innovation weightage, presentation criteria..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
-              />
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="font-semibold text-slate-800">Judging &amp; Evaluation Criteria</label>
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showJudgingCriteria}
+                    onChange={(e) => setShowJudgingCriteria(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-cyan-600" />
+                  <span className="text-[11px] font-bold text-slate-600">
+                    {showJudgingCriteria ? "Show" : "Hide"}
+                  </span>
+                </label>
+              </div>
+              {showJudgingCriteria ? (
+                <textarea
+                  rows={4}
+                  value={detailsJudgingCriteria}
+                  onChange={(e) => setDetailsJudgingCriteria(e.target.value)}
+                  placeholder="Mention scoring rubric, innovation weightage, presentation criteria..."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-cyan-500"
+                />
+              ) : (
+                <p className="text-[11px] text-slate-400 italic">
+                  Hidden on event page (toggle Show to edit or display).
+                </p>
+              )}
             </div>
 
-            <div className="space-y-1">
-              <label className="font-semibold text-slate-700">Additional Event Details / Guidelines</label>
-              <textarea
-                rows={4}
-                value={detailsText}
-                onChange={(e) => setDetailsText(e.target.value)}
-                placeholder="Any detailed instructions, submission format, or stage breakdown..."
-                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
-              />
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="font-semibold text-slate-800">Additional Event Details / Guidelines</label>
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showDetailsText}
+                    onChange={(e) => setShowDetailsText(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-cyan-600" />
+                  <span className="text-[11px] font-bold text-slate-600">
+                    {showDetailsText ? "Show" : "Hide"}
+                  </span>
+                </label>
+              </div>
+              {showDetailsText ? (
+                <textarea
+                  rows={4}
+                  value={detailsText}
+                  onChange={(e) => setDetailsText(e.target.value)}
+                  placeholder="Any detailed instructions, submission format, or stage breakdown..."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white focus:ring-2 focus:ring-cyan-500"
+                />
+              ) : (
+                <p className="text-[11px] text-slate-400 italic">
+                  Hidden on event page (toggle Show to edit or display).
+                </p>
+              )}
             </div>
 
             {/* Attached Document (Upload PDF/Doc OR External Drive Link) */}
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-              <div className="font-semibold text-slate-800 flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-cyan-600" />
-                <span>Attach Event Document / Rulebook / Brochure</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-cyan-600" />
+                  <span>Attach Event Document / Rulebook / Brochure</span>
+                </div>
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={showDocument}
+                    onChange={(e) => setShowDocument(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-cyan-600" />
+                  <span className="text-[11px] font-bold text-slate-600">
+                    {showDocument ? "Show" : "Hide"}
+                  </span>
+                </label>
               </div>
+
+              {!showDocument ? (
+                <p className="text-[11px] text-slate-400 italic">
+                  Attached document is hidden on the event page (toggle Show to display or edit).
+                </p>
+              ) : (
+                <>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
@@ -886,6 +986,8 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
                   </div>
                 )}
               </div>
+                </>
+              )}
             </div>
           </div>
         )}

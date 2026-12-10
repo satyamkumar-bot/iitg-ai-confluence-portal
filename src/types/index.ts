@@ -55,12 +55,16 @@ export interface EventFAQ {
 export interface EventDetailsSection {
   enabled: boolean;
   section_title?: string;
+  show_themes?: boolean;
   details_text?: string;
+  show_details_text?: boolean;
   themes?: string;
   judging_criteria?: string;
+  show_judging_criteria?: boolean;
   document_url?: string;
   document_name?: string;
   document_button_label?: string;
+  show_document?: boolean;
 }
 
 export interface EventItem {
