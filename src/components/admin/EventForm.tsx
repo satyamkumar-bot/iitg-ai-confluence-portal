@@ -197,7 +197,12 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
     setLoading(true);
     setErrorMsg(null);
 
-    const defaultOpenAt = initialEvent?.registration_open_at || new Date().toISOString();
+    const defaultOpenAt = initialEvent?.registration_open_at
+      ? new Date(initialEvent.registration_open_at).toISOString()
+      : new Date().toISOString();
+    const defaultStartAt = initialEvent?.event_start_at
+      ? new Date(initialEvent.event_start_at).toISOString()
+      : defaultOpenAt;
 
     const payload = {
       title,
@@ -206,7 +211,7 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
       short_description: shortDescription,
       full_description: fullDescription,
       banner_url: bannerUrl || undefined,
-      event_start_at: initialEvent?.event_start_at || defaultOpenAt,
+      event_start_at: defaultStartAt,
       event_end_at: new Date(regCloseAt).toISOString(),
       timezone,
       venue,
@@ -268,7 +273,10 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
         let serverError = `Error (${res.status})`;
         try {
           const errData = await res.json();
-          serverError = errData.error || serverError;
+          const firstIssue = Array.isArray(errData.details) && errData.details[0]
+            ? ` (${errData.details[0].path?.join(".") || "field"}: ${errData.details[0].message})`
+            : "";
+          serverError = (errData.error || serverError) + firstIssue;
         } catch {
           const text = await res.text();
           if (text) serverError = text.slice(0, 120);
