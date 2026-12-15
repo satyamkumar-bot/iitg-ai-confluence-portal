@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCachedPublicEvents } from "@/lib/db/cached-events";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
       { success: true, events },
       {
         headers: {
-          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+          "Cache-Control": "private, no-cache, no-store, max-age=0, must-revalidate",
         },
       }
     );

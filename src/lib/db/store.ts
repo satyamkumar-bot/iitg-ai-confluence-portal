@@ -348,6 +348,22 @@ class DataStore {
     return event ? { ...event } : null;
   }
 
+  async getEventSlugById(id: string): Promise<string | null> {
+    if (isSupabaseConfigured && supabasePublic) {
+      try {
+        const { data, error } = await supabasePublic
+          .from("events")
+          .select("slug")
+          .eq("id", id)
+          .maybeSingle();
+        if (!error && data?.slug) return data.slug;
+      } catch (err) {
+        console.error("Supabase getEventSlugById error:", err);
+      }
+    }
+    return this.events.find((e) => e.id === id)?.slug ?? null;
+  }
+
   async getEventBySlug(slug: string): Promise<EventItem | null> {
     if (isSupabaseConfigured && supabasePublic) {
       try {
@@ -446,43 +462,46 @@ class DataStore {
     this.events.unshift(newEvent);
 
     if (isSupabaseConfigured && supabasePublic) {
-      try {
-        await supabasePublic.from("events").insert({
-          id: newEvent.id,
-          slug: newEvent.slug,
-          title: newEvent.title,
-          short_description: newEvent.short_description,
-          full_description: newEvent.full_description,
-          category: newEvent.category,
-          banner_url: newEvent.banner_url || null,
-          event_start_at: newEvent.event_start_at,
-          event_end_at: newEvent.event_end_at,
-          timezone: newEvent.timezone || "Asia/Kolkata",
-          venue: newEvent.venue,
-          participation_mode: newEvent.participation_mode,
-          registration_open_at: newEvent.registration_open_at,
-          registration_close_at: newEvent.registration_close_at,
-          eligibility: newEvent.eligibility,
-          participation_type: newEvent.participation_type,
-          minimum_team_size: newEvent.minimum_team_size || 1,
-          maximum_team_size: newEvent.maximum_team_size || 1,
-          rules: newEvent.rules || [],
-          agenda: newEvent.agenda || [],
-          prerequisites: newEvent.prerequisites || null,
-          selection_criteria: newEvent.selection_criteria || null,
-          prizes: newEvent.prizes || [],
-          certificate_information: newEvent.certificate_information || null,
-          coordinator_information: newEvent.coordinator_information || [],
-          faq: newEvent.faq || [],
-          microsoft_forms_url: newEvent.microsoft_forms_url || null,
-          form_integration_type: (data as any).form_integration_type || "POWER_AUTOMATE_WEBHOOK",
-          form_mapping: (data as any).form_mapping || {},
-          publication_status: newEvent.publication_status || "PUBLISHED",
-          created_at: newEvent.created_at,
-          updated_at: newEvent.updated_at,
-        });
-      } catch (err) {
-        console.error("Supabase createEvent error:", err);
+      const { error } = await supabasePublic.from("events").insert({
+        id: newEvent.id,
+        slug: newEvent.slug,
+        title: newEvent.title,
+        short_description: newEvent.short_description,
+        full_description: newEvent.full_description,
+        category: newEvent.category,
+        banner_url: newEvent.banner_url || null,
+        event_start_at: newEvent.event_start_at,
+        event_end_at: newEvent.event_end_at,
+        timezone: newEvent.timezone || "Asia/Kolkata",
+        venue: newEvent.venue,
+        participation_mode: newEvent.participation_mode,
+        registration_open_at: newEvent.registration_open_at,
+        registration_close_at: newEvent.registration_close_at,
+        eligibility: newEvent.eligibility,
+        participation_type: newEvent.participation_type,
+        minimum_team_size: newEvent.minimum_team_size || 1,
+        maximum_team_size: newEvent.maximum_team_size || 1,
+        rules: newEvent.rules || [],
+        agenda: newEvent.agenda || [],
+        prerequisites: newEvent.prerequisites || null,
+        selection_criteria: newEvent.selection_criteria || null,
+        prizes: newEvent.prizes || [],
+        certificate_information: newEvent.certificate_information || null,
+        coordinator_information: newEvent.coordinator_information || [],
+        faq: newEvent.faq || [],
+        microsoft_forms_url: newEvent.microsoft_forms_url || null,
+        form_integration_type: (data as any).form_integration_type || "POWER_AUTOMATE_WEBHOOK",
+        form_mapping: (data as any).form_mapping || {},
+        publication_status: newEvent.publication_status || "PUBLISHED",
+        created_at: newEvent.created_at,
+        updated_at: newEvent.updated_at,
+      });
+      if (error) {
+        this.events = this.events.filter((e) => e.id !== newEvent.id);
+        if (error.code === "23505") {
+          throw new Error(`An event with URL slug "${newEvent.slug}" already exists. Please use a different slug.`);
+        }
+        throw new Error(error.message || "Failed to save event to database");
       }
     }
 
@@ -501,21 +520,21 @@ class DataStore {
     let updatedEvent: EventItem | null = null;
 
     if (isSupabaseConfigured && supabasePublic) {
-      try {
-        const { data: updatedData, error } = await supabasePublic
-          .from("events")
-          .update({ ...data, updated_at: new Date().toISOString() })
-          .eq("id", id)
-          .select("*")
-          .maybeSingle();
+      const { data: updatedData, error } = await supabasePublic
+        .from("events")
+        .update({ ...data, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .select(EVENT_LIST_COLUMNS_MINIMAL)
+        .maybeSingle();
 
-        if (!error && updatedData) {
-          updatedEvent = updatedData as EventItem;
-        } else if (error) {
-          console.error("Supabase updateEvent error:", error);
+      if (error) {
+        if (error.code === "23505") {
+          throw new Error("Another event already uses this URL slug. Please choose a unique slug.");
         }
-      } catch (err) {
-        console.error("Supabase updateEvent error:", err);
+        throw new Error(error.message || "Failed to update event in database");
+      }
+      if (updatedData) {
+        updatedEvent = updatedData as unknown as EventItem;
       }
     }
 

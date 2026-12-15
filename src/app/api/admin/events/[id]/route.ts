@@ -39,12 +39,13 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       );
     }
 
+    const previousSlug = await dataStore.getEventSlugById(params.id);
     const updated = await dataStore.updateEvent(params.id, validation.data, user.id);
     if (!updated) {
       return NextResponse.json({ success: false, error: "Event not found" }, { status: 404 });
     }
 
-    invalidateEventsCache(updated.slug);
+    invalidateEventsCache(updated.slug, previousSlug || undefined);
 
     return NextResponse.json({ success: true, event: updated });
   } catch (error: any) {
@@ -59,12 +60,13 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
       return NextResponse.json({ success: false, error: "Organizer role required" }, { status: 403 });
     }
 
+    const existingSlug = await dataStore.getEventSlugById(params.id);
     const archived = await dataStore.archiveEvent(params.id, user.id);
     if (!archived) {
       return NextResponse.json({ success: false, error: "Event not found" }, { status: 404 });
     }
 
-    invalidateEventsCache();
+    invalidateEventsCache(existingSlug || undefined);
 
     return NextResponse.json({ success: true, message: "Event archived successfully" });
   } catch (error: any) {

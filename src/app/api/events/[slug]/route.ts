@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCachedPublicEventBySlug } from "@/lib/db/cached-events";
 import { getCurrentUser } from "@/lib/auth/session";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
   try {
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
 
     return NextResponse.json(
       { success: true, event },
-      { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } }
+      { headers: { "Cache-Control": "private, no-cache, no-store, max-age=0, must-revalidate" } }
     );
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error?.message || "Failed to load event" }, { status: 500 });

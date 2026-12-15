@@ -25,6 +25,13 @@ interface EventFormProps {
   isEdit?: boolean;
 }
 
+function toLocalDateTimeInput(isoOrMs: string | number): string {
+  const d = new Date(isoOrMs);
+  if (isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -42,11 +49,13 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
   const [participationMode, setParticipationMode] = useState<any>(initialEvent?.participation_mode || "IN_PERSON");
   const [regCloseAt, setRegCloseAt] = useState(
     initialEvent?.registration_close_at
-      ? new Date(initialEvent.registration_close_at).toISOString().slice(0, 16)
-      : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16)
+      ? toLocalDateTimeInput(initialEvent.registration_close_at)
+      : toLocalDateTimeInput(Date.now() + 14 * 24 * 60 * 60 * 1000)
   );
   const [eligibility, setEligibility] = useState(initialEvent?.eligibility || "Open to all enrolled university students.");
   const [participationType, setParticipationType] = useState<any>(initialEvent?.participation_type || "INDIVIDUAL");
+  const [minTeamSize, setMinTeamSize] = useState<number>(initialEvent?.minimum_team_size ?? 1);
+  const [maxTeamSize, setMaxTeamSize] = useState<number>(initialEvent?.maximum_team_size ?? 1);
   const [prerequisites, setPrerequisites] = useState(initialEvent?.prerequisites || "");
   const [selectionCriteria, setSelectionCriteria] = useState(initialEvent?.selection_criteria || "");
   const [certificateInfo, setCertificateInfo] = useState(initialEvent?.certificate_information || "");
@@ -249,8 +258,11 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
       registration_close_at: new Date(regCloseAt).toISOString(),
       eligibility,
       participation_type: participationType,
-      minimum_team_size: 1,
-      maximum_team_size: 1,
+      minimum_team_size: participationType === "INDIVIDUAL" ? 1 : Math.max(1, Number(minTeamSize) || 1),
+      maximum_team_size:
+        participationType === "INDIVIDUAL"
+          ? 1
+          : Math.max(Math.max(1, Number(minTeamSize) || 1), Number(maxTeamSize) || 1),
       rules,
       agenda,
       prerequisites: prerequisites || null,
@@ -323,8 +335,7 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
         throw new Error(data.error || "Failed to save event");
       }
 
-      router.push("/admin/events");
-      router.refresh();
+      window.location.assign("/admin/events");
     } catch (err: any) {
       setErrorMsg(err.message || "An error occurred");
     } finally {
@@ -622,7 +633,16 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
             <label className="font-semibold text-slate-700">Participation Format</label>
             <select
               value={participationType}
-              onChange={(e) => setParticipationType(e.target.value as any)}
+              onChange={(e) => {
+                const nextType = e.target.value;
+                setParticipationType(nextType);
+                if (nextType === "INDIVIDUAL") {
+                  setMinTeamSize(1);
+                  setMaxTeamSize(1);
+                } else if (maxTeamSize <= 1) {
+                  setMaxTeamSize(4);
+                }
+              }}
               className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
             >
               <option value="INDIVIDUAL">Individual</option>
@@ -630,6 +650,33 @@ export function EventForm({ initialEvent, isEdit = false }: EventFormProps) {
               <option value="EITHER">Individual or Team</option>
             </select>
           </div>
+
+          {participationType !== "INDIVIDUAL" && (
+            <>
+              <div className="space-y-1">
+                <label className="font-semibold text-slate-700">Minimum Team Size</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={minTeamSize}
+                  onChange={(e) => setMinTeamSize(Math.max(1, Number(e.target.value) || 1))}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="font-semibold text-slate-700">Maximum Team Size</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={maxTeamSize}
+                  onChange={(e) => setMaxTeamSize(Math.max(1, Number(e.target.value) || 1))}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs focus:ring-2 focus:ring-cyan-500"
+                />
+              </div>
+            </>
+          )}
 
           <div className="space-y-1">
             <label className="font-semibold text-slate-700">Publication Status</label>

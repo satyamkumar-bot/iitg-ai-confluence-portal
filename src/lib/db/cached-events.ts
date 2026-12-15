@@ -101,15 +101,20 @@ export async function getCachedAnnouncements(eventId?: string): Promise<Announce
   return fetchAnnouncements();
 }
 
-export function invalidateEventsCache(slug?: string): void {
+export function invalidateEventsCache(slug?: string, previousSlug?: string): void {
   try {
     revalidateTag("events");
     if (slug) {
       revalidateTag(`event-${slug}`);
       revalidatePath(`/events/${slug}`);
     }
+    if (previousSlug && previousSlug !== slug) {
+      revalidateTag(`event-${previousSlug}`);
+      revalidatePath(`/events/${previousSlug}`);
+    }
     revalidatePath("/events");
     revalidatePath("/admin/events");
+    revalidatePath("/admin");
   } catch {
     // Ignore outside Next.js request context (e.g. unit tests)
   }

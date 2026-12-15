@@ -667,4 +667,67 @@ describe("IIT Guwahati AI Confluence Registration Portal - Core Workflows", () =
     expect(parsedPdf?.mimeType).toBe("application/pdf");
     expect(parsedPdf?.buffer.toString("utf8")).toBe("%PDF-1.4");
   });
+
+  // Test 24: End-to-end event creation, update, archive, and restore flow
+  it("Test 24: Event create, update, archive, and restore preserve all registration fields", async () => {
+    const uniqueSlug = `test-event-${Date.now()}`;
+    const createPayload = {
+      title: "Test Robotics Challenge",
+      slug: uniqueSlug,
+      category: "Competition",
+      short_description: "Hands-on autonomous robotics competition for IITG students.",
+      full_description: "Build and test autonomous robots on an obstacle course at IIT Guwahati.",
+      venue: "SAC Hall, IIT Guwahati",
+      participation_mode: "IN_PERSON" as const,
+      registration_open_at: "2026-12-01T10:00:00Z",
+      registration_close_at: "2026-12-25T18:29:00+00:00",
+      eligibility: "Open to all students.",
+      participation_type: "EITHER" as const,
+      minimum_team_size: 1,
+      maximum_team_size: 4,
+      rules: ["Follow safety rules."],
+      agenda: [],
+      prizes: [],
+      coordinator_information: [],
+      faq: [],
+      microsoft_forms_url: "https://forms.cloud.microsoft/r/TestForm1",
+      publication_status: "PUBLISHED" as const,
+      form_mapping: {
+        whatsapp_group: {
+          enabled: true,
+          url: "https://chat.whatsapp.com/TestInvite123",
+          label: "Join WhatsApp Group",
+        },
+      },
+    };
+
+    const parsedCreate = eventSchema.safeParse(createPayload);
+    expect(parsedCreate.success).toBe(true);
+
+    const created = await dataStore.createEvent(parsedCreate.data as any);
+    expect(created.slug).toBe(uniqueSlug);
+    expect(created.maximum_team_size).toBe(4);
+
+    const updatePayload = {
+      microsoft_forms_url: "https://forms.cloud.microsoft/r/UpdatedForm2",
+      registration_close_at: "2026-12-28T18:29:00+00:00",
+      maximum_team_size: 5,
+    };
+    const parsedUpdate = eventSchema.partial().safeParse(updatePayload);
+    expect(parsedUpdate.success).toBe(true);
+
+    const updated = await dataStore.updateEvent(created.id, parsedUpdate.data);
+    expect(updated?.microsoft_forms_url).toBe("https://forms.cloud.microsoft/r/UpdatedForm2");
+    expect(updated?.maximum_team_size).toBe(5);
+
+    const fetched = await dataStore.getEventBySlug(uniqueSlug);
+    expect(fetched?.microsoft_forms_url).toBe("https://forms.cloud.microsoft/r/UpdatedForm2");
+    expect(fetched?.form_mapping?.whatsapp_group?.enabled).toBe(true);
+
+    const archivedOk = await dataStore.archiveEvent(created.id);
+    expect(archivedOk).toBe(true);
+
+    const restoredOk = await dataStore.unarchiveEvent(created.id);
+    expect(restoredOk).toBe(true);
+  });
 });

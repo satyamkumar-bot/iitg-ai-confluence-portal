@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { EventDetailsClient } from "./EventDetailsClient";
 import { getCachedAnnouncements, getCachedPublicEventBySlug } from "@/lib/db/cached-events";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function EventDetailsPage({
   params,

@@ -2,7 +2,7 @@ import { Bell, ExternalLink } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { getCachedAnnouncements } from "@/lib/db/cached-events";
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export default async function AnnouncementsPage() {
   const announcements = await getCachedAnnouncements();

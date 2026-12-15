@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCachedAnnouncements } from "@/lib/db/cached-events";
 
-export const revalidate = 120;
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(
       { success: true, announcements },
-      { headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" } }
+      { headers: { "Cache-Control": "private, no-cache, no-store, max-age=0, must-revalidate" } }
     );
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error?.message || "Failed to load announcements" }, { status: 500 });

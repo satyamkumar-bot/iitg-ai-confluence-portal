@@ -137,7 +137,7 @@ export const eventSchema = z.object({
     .nullable(),
   form_mapping: z.record(z.any()).optional(),
   publication_status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]).default("DRAFT"),
-  archived_at: z.string().datetime().nullable().optional(),
+  archived_at: z.string().datetime({ offset: true }).nullable().optional(),
 });
 
 export type EventInput = z.infer<typeof eventSchema>;
