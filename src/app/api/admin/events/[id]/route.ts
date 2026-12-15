@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dataStore } from "@/lib/db/store";
+import { invalidateEventsCache } from "@/lib/db/cached-events";
 import { eventSchema } from "@/lib/validation/schemas";
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
@@ -43,6 +44,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       return NextResponse.json({ success: false, error: "Event not found" }, { status: 404 });
     }
 
+    invalidateEventsCache(updated.slug);
+
     return NextResponse.json({ success: true, event: updated });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error?.message }, { status: 500 });
@@ -60,6 +63,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     if (!archived) {
       return NextResponse.json({ success: false, error: "Event not found" }, { status: 404 });
     }
+
+    invalidateEventsCache();
 
     return NextResponse.json({ success: true, message: "Event archived successfully" });
   } catch (error: any) {

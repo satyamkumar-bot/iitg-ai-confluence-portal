@@ -1,25 +1,21 @@
-import { dataStore } from "@/lib/db/store";
 import { notFound } from "next/navigation";
 import { EventDetailsClient } from "./EventDetailsClient";
+import { getCachedAnnouncements, getCachedPublicEventBySlug } from "@/lib/db/cached-events";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
 export default async function EventDetailsPage({
   params,
 }: {
   params: { slug: string };
 }) {
-  const event = await dataStore.getEventBySlug(params.slug);
+  const event = await getCachedPublicEventBySlug(params.slug);
   if (!event || event.archived_at) {
     notFound();
   }
 
   // Fetch related announcements for this event
-  const relatedAnnouncements = await dataStore.getAnnouncements({
-    eventId: event.id,
-    activeOnly: true,
-  });
+  const relatedAnnouncements = await getCachedAnnouncements(event.id);
 
   return (
     <EventDetailsClient

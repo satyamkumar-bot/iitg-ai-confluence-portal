@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { eventSchema } from "@/lib/validation/schemas";
 import { dataStore } from "@/lib/db/store";
+import { invalidateEventsCache } from "@/lib/db/cached-events";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
     const events = await dataStore.getEvents({
       onlyPublished: false,
       includeArchived: true,
+      includeBanner: false,
       category,
       search,
       statusFilter,
@@ -63,6 +65,8 @@ export async function POST(req: NextRequest) {
       } as any,
       user.id
     );
+
+    invalidateEventsCache(created.slug);
 
     return NextResponse.json({ success: true, event: created }, { status: 201 });
   } catch (error: any) {

@@ -1,12 +1,11 @@
-import { dataStore } from "@/lib/db/store";
 import { Bell, ExternalLink } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { getCachedAnnouncements } from "@/lib/db/cached-events";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 120;
 
 export default async function AnnouncementsPage() {
-  const announcements = await dataStore.getAnnouncements({ activeOnly: true });
+  const announcements = await getCachedAnnouncements();
 
   return (
     <div className="min-h-screen bg-[#060a14] text-[#e9eefc] py-10">

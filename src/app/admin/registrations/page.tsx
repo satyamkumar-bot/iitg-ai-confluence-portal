@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 export default async function AdminRegistrationsPage() {
   const registrations = await dataStore.getRegistrations();
-  const events = await dataStore.getEvents();
+  const events = await dataStore.getEvents({ includeBanner: false });
   const users = await dataStore.getUsers();
 
   return (

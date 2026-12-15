@@ -6,7 +6,7 @@ export const revalidate = 0;
 
 export default async function AdminAnnouncementsPage() {
   const announcements = await dataStore.getAnnouncements({ activeOnly: false });
-  const events = await dataStore.getEvents({ onlyPublished: false, includeArchived: false });
+  const events = await dataStore.getEvents({ onlyPublished: false, includeArchived: false, includeBanner: false });
 
   return (
     <AdminAnnouncementsClient

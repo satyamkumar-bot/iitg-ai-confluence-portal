@@ -28,6 +28,7 @@ next-env.d.ts
 # Transfer artifacts & chat backups
 /antigravity_chat
 /project
+/backup-snapshot-*
 scratch_deploy_args.json
 *.tmp
 *.log

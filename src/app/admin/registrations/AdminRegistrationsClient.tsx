@@ -107,11 +107,13 @@ export function AdminRegistrationsClient({
     setRegistrations(initialRegistrations);
   }, [initialRegistrations]);
 
-  // Auto-refresh every 12 seconds so new MS Form responses sync live
+  // Auto-refresh every 60 seconds only when tab is active/visible to conserve DB egress
   useEffect(() => {
     const timer = setInterval(() => {
-      refreshLive();
-    }, 12000);
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        refreshLive();
+      }
+    }, 60000);
     return () => clearInterval(timer);
   }, [refreshLive]);
 

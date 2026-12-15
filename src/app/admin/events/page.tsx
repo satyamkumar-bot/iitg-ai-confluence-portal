@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminEventsPage() {
-  const events = await dataStore.getEvents({ onlyPublished: false, includeArchived: true });
+  const events = await dataStore.getEvents({ onlyPublished: false, includeArchived: true, includeBanner: false });
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">

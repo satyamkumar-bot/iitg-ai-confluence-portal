@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { dataStore } from "@/lib/db/store";
+import { getCachedPublicEventBySlug } from "@/lib/db/cached-events";
 import { getCurrentUser } from "@/lib/auth/session";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
 export async function GET(req: NextRequest, { params }: { params: { slug: string } }) {
   try {
-    const event = await dataStore.getEventBySlug(params.slug);
+    const event = await getCachedPublicEventBySlug(params.slug);
     if (!event || event.archived_at) {
       return NextResponse.json({ success: false, error: "Event not found" }, { status: 404 });
     }
@@ -21,9 +20,16 @@ export async function GET(req: NextRequest, { params }: { params: { slug: string
           { status: 403 }
         );
       }
+      return NextResponse.json(
+        { success: true, event },
+        { headers: { "Cache-Control": "private, no-store" } }
+      );
     }
 
-    return NextResponse.json({ success: true, event });
+    return NextResponse.json(
+      { success: true, event },
+      { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } }
+    );
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error?.message || "Failed to load event" }, { status: 500 });
   }

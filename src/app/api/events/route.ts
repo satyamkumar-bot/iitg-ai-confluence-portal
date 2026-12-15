@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { dataStore } from "@/lib/db/store";
+import { getCachedPublicEvents } from "@/lib/db/cached-events";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 300;
 
 export async function GET(req: NextRequest) {
   try {
@@ -11,20 +10,40 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search") || undefined;
     const statusFilter = searchParams.get("status") || undefined;
 
-    // Public / student endpoint only returns PUBLISHED events!
-    const events = await dataStore.getEvents({
-      onlyPublished: true,
-      includeArchived: false,
-      category,
-      search,
-      statusFilter,
-    });
+    let events = await getCachedPublicEvents();
+
+    if (category && category !== "All") {
+      events = events.filter((e) => e.category.toLowerCase() === category.toLowerCase());
+    }
+    if (search) {
+      const q = search.toLowerCase();
+      events = events.filter(
+        (e) =>
+          e.title.toLowerCase().includes(q) ||
+          (e.short_description && e.short_description.toLowerCase().includes(q)) ||
+          (e.venue && e.venue.toLowerCase().includes(q))
+      );
+    }
+    if (statusFilter && statusFilter !== "All") {
+      const now = new Date();
+      if (statusFilter === "Open") {
+        events = events.filter((e) => new Date(e.registration_close_at) > now);
+      } else if (statusFilter === "Closing Soon") {
+        const threeDays = 3 * 24 * 60 * 60 * 1000;
+        events = events.filter((e) => {
+          const diff = new Date(e.registration_close_at).getTime() - now.getTime();
+          return diff > 0 && diff <= threeDays;
+        });
+      } else if (statusFilter === "Closed") {
+        events = events.filter((e) => new Date(e.registration_close_at) <= now);
+      }
+    }
 
     return NextResponse.json(
       { success: true, events },
       {
         headers: {
-          "Cache-Control": "no-store, no-cache, must-revalidate",
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
         },
       }
     );

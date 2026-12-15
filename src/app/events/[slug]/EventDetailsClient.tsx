@@ -345,9 +345,16 @@ export function EventDetailsClient({
                             <ExternalLink className="w-3.5 h-3.5" />
                           </button>
 
-                          {detailsSection.document_url.startsWith("data:") && (
+                          {(detailsSection.document_url.startsWith("data:") ||
+                            detailsSection.document_url.startsWith("/api/events/")) && (
                             <a
-                              href={detailsSection.document_url}
+                              href={
+                                detailsSection.document_url.startsWith("/api/events/")
+                                  ? `${detailsSection.document_url}${
+                                      detailsSection.document_url.includes("?") ? "&" : "?"
+                                    }download=1`
+                                  : detailsSection.document_url
+                              }
                               download={detailsSection.document_name || "event-document"}
                               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[rgba(140,170,230,0.28)] bg-[#131c33] hover:border-[#16e0c4] text-[#e9eefc] font-mono text-[11px] uppercase tracking-wider transition-colors"
                             >

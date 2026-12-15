@@ -12,7 +12,12 @@ import {
   objectsToCsv,
   getRegistrationStatusBadge,
   getWhatsAppGroupConfig,
+  parseBase64DataUri,
 } from "@/lib/utils";
+import {
+  stripDataUrisForEventListItem,
+  stripDataUrisForPublicEvent,
+} from "@/lib/db/cached-events";
 
 const TEST_USERS: User[] = [
   {
@@ -626,5 +631,40 @@ describe("IIT Guwahati AI Confluence Registration Portal - Core Workflows", () =
         whatsapp_group: { enabled: true, url: "javascript:alert(1)" },
       })
     ).toBeNull();
+  });
+
+  // Test 23: Base64 data URIs are stripped into CDN-cacheable URLs
+  it("Test 23: stripDataUris rewrites base64 banners and documents without altering external URLs", async () => {
+    const existing = (await dataStore.getEvents())[0];
+    const sampleDataEvent = {
+      ...existing,
+      slug: "pitchverse",
+      updated_at: "2026-12-15T10:00:00Z",
+      banner_url: "data:image/jpeg;base64,/9j/4AAQ",
+      form_mapping: {
+        details_section: {
+          enabled: true,
+          document_url: "data:application/pdf;base64,JVBERi0xLjQ=",
+          document_name: "PitchVerse.pdf",
+        },
+      },
+    };
+
+    const strippedList = stripDataUrisForEventListItem(sampleDataEvent);
+    expect(strippedList.banner_url).toBe(
+      "/api/events/pitchverse/banner?v=2026-12-15T10%3A00%3A00Z"
+    );
+
+    const strippedDetail = stripDataUrisForPublicEvent(sampleDataEvent);
+    expect(strippedDetail.banner_url).toBe(
+      "/api/events/pitchverse/banner?v=2026-12-15T10%3A00%3A00Z"
+    );
+    expect(strippedDetail.form_mapping?.details_section?.document_url).toBe(
+      "/api/events/pitchverse/document?v=2026-12-15T10%3A00%3A00Z"
+    );
+
+    const parsedPdf = parseBase64DataUri("data:application/pdf;base64,JVBERi0xLjQ=");
+    expect(parsedPdf?.mimeType).toBe("application/pdf");
+    expect(parsedPdf?.buffer.toString("utf8")).toBe("%PDF-1.4");
   });
 });

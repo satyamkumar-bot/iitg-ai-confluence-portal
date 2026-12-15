@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminMonitoringPage() {
-  const events = await dataStore.getEvents();
+  const events = await dataStore.getEvents({ includeBanner: false });
   const registrations = await dataStore.getRegistrations();
   const integrationLogs = await dataStore.getIntegrationLogs();
 

@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminIntegrationsPage() {
-  const events = await dataStore.getEvents();
+  const events = await dataStore.getEvents({ includeBanner: false });
   const integrationLogs = await dataStore.getIntegrationLogs();
 
   return (

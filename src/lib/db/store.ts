@@ -31,6 +31,33 @@ function generateUUID(): string {
   });
 }
 
+const EVENT_LIST_COLUMNS_MINIMAL = [
+  "id",
+  "slug",
+  "title",
+  "short_description",
+  "category",
+  "event_start_at",
+  "event_end_at",
+  "timezone",
+  "venue",
+  "participation_mode",
+  "registration_open_at",
+  "registration_close_at",
+  "participation_type",
+  "minimum_team_size",
+  "maximum_team_size",
+  "microsoft_forms_url",
+  "form_integration_type",
+  "publication_status",
+  "created_by",
+  "created_at",
+  "updated_at",
+  "archived_at",
+].join(",");
+
+const EVENT_LIST_COLUMNS_WITH_BANNER = `${EVENT_LIST_COLUMNS_MINIMAL},banner_url`;
+
 // Global in-memory storage holding initial seed records (persists across API requests during server lifetime)
 class DataStore {
   private users: User[] = [...SEED_USERS];
@@ -198,13 +225,18 @@ class DataStore {
   async getEvents(options?: {
     onlyPublished?: boolean;
     includeArchived?: boolean;
+    includeBanner?: boolean;
     category?: string;
     search?: string;
     statusFilter?: string;
   }): Promise<EventItem[]> {
     if (isSupabaseConfigured && supabasePublic) {
       try {
-        let query = supabasePublic.from("events").select("*");
+        const columns =
+          options?.includeBanner === false
+            ? EVENT_LIST_COLUMNS_MINIMAL
+            : EVENT_LIST_COLUMNS_WITH_BANNER;
+        let query = supabasePublic.from("events").select(columns);
         if (!options?.includeArchived) {
           query = query.is("archived_at", null);
         }
@@ -216,7 +248,7 @@ class DataStore {
         }
         const { data, error } = await query;
         if (!error && data) {
-          let list = data as EventItem[];
+          let list = data as unknown as EventItem[];
           if (options?.search) {
             const q = options.search.toLowerCase();
             list = list.filter(
@@ -333,6 +365,70 @@ class DataStore {
 
     const event = this.events.find((e) => e.slug === slug);
     return event ? { ...event } : null;
+  }
+
+  async getEventBannerBySlug(
+    slug: string
+  ): Promise<Pick<EventItem, "id" | "slug" | "banner_url" | "publication_status" | "archived_at" | "updated_at"> | null> {
+    if (isSupabaseConfigured && supabasePublic) {
+      try {
+        const { data, error } = await supabasePublic
+          .from("events")
+          .select("id,slug,banner_url,publication_status,archived_at,updated_at")
+          .eq("slug", slug)
+          .is("archived_at", null)
+          .maybeSingle();
+        if (!error && data) {
+          return data as Pick<EventItem, "id" | "slug" | "banner_url" | "publication_status" | "archived_at" | "updated_at">;
+        }
+      } catch (err) {
+        console.error("Supabase getEventBannerBySlug error:", err);
+      }
+    }
+
+    const event = this.events.find((e) => e.slug === slug);
+    return event
+      ? {
+          id: event.id,
+          slug: event.slug,
+          banner_url: event.banner_url,
+          publication_status: event.publication_status,
+          archived_at: event.archived_at,
+          updated_at: event.updated_at,
+        }
+      : null;
+  }
+
+  async getEventDocumentBySlug(
+    slug: string
+  ): Promise<Pick<EventItem, "id" | "slug" | "form_mapping" | "publication_status" | "archived_at" | "updated_at"> | null> {
+    if (isSupabaseConfigured && supabasePublic) {
+      try {
+        const { data, error } = await supabasePublic
+          .from("events")
+          .select("id,slug,form_mapping,publication_status,archived_at,updated_at")
+          .eq("slug", slug)
+          .is("archived_at", null)
+          .maybeSingle();
+        if (!error && data) {
+          return data as Pick<EventItem, "id" | "slug" | "form_mapping" | "publication_status" | "archived_at" | "updated_at">;
+        }
+      } catch (err) {
+        console.error("Supabase getEventDocumentBySlug error:", err);
+      }
+    }
+
+    const event = this.events.find((e) => e.slug === slug);
+    return event
+      ? {
+          id: event.id,
+          slug: event.slug,
+          form_mapping: event.form_mapping,
+          publication_status: event.publication_status,
+          archived_at: event.archived_at,
+          updated_at: event.updated_at,
+        }
+      : null;
   }
 
   async createEvent(data: Omit<EventItem, "id" | "created_at" | "updated_at">, actorId?: string): Promise<EventItem> {
@@ -1151,7 +1247,7 @@ class DataStore {
   // METRICS & ANALYTICS
   // ============================================================================
   async getAdminMetrics() {
-    const events = await this.getEvents();
+    const events = await this.getEvents({ includeBanner: false });
     const registrations = await this.getRegistrations();
     const integrationLogs = await this.getIntegrationLogs();
 

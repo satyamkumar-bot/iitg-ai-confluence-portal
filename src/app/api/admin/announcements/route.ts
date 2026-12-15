@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dataStore } from "@/lib/db/store";
+import { invalidateAnnouncementsCache } from "@/lib/db/cached-events";
 import { announcementSchema } from "@/lib/validation/schemas";
 
 export async function GET(req: NextRequest) {
@@ -49,6 +50,8 @@ export async function POST(req: NextRequest) {
       },
       user.id
     );
+
+    invalidateAnnouncementsCache();
 
     return NextResponse.json({ success: true, announcement }, { status: 201 });
   } catch (error: any) {

@@ -199,3 +199,21 @@ export function getWhatsAppGroupConfig(
     label: typeof raw.label === "string" && raw.label.trim() ? raw.label.trim() : "Join WhatsApp Group",
   };
 }
+
+/**
+ * Parse a base64 data URI into its MIME type and raw Buffer.
+ */
+export function parseBase64DataUri(dataUri: string): { mimeType: string; buffer: Buffer } | null {
+  const commaIndex = dataUri.indexOf(",");
+  if (commaIndex === -1 || !dataUri.startsWith("data:")) return null;
+
+  const meta = dataUri.slice(5, commaIndex);
+  const payload = dataUri.slice(commaIndex + 1);
+  if (!meta.includes(";base64")) return null;
+
+  const mimeType = meta.split(";")[0]?.trim().toLowerCase() || "application/octet-stream";
+  const buffer = Buffer.from(payload, "base64");
+  if (!buffer.length) return null;
+
+  return { mimeType, buffer };
+}
